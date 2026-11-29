@@ -10,10 +10,10 @@ description: >-
   executor and advisor, a model per step) from the model-selection guidance
   of Anthropic. Use when work is about to be delegated, in any domain: "use
   subagents", "run this plan with agents", "split this across agents",
-  "dispatch agents concurrently", "delegate the research", "orchestrate
+  "dispatch agents in parallel", "delegate the research or document review", "orchestrate
   agents", which model each agent or step runs on, Haiku vs Sonnet vs Opus
   vs Fable, effort levels for agents, defining subagents in .claude/agents,
-  cutting the cost of an agent pipeline, and before dispatching subagents, even when the split looks obvious. Not for a plain question
+  cutting the cost of an agent pipeline, even when the split looks obvious. Not for a plain question
   about how subagents work.
 license: MIT
 metadata:
@@ -70,8 +70,17 @@ first two outweigh the third; otherwise do the work yourself.
    with its limits, is in [references/evidence.md](references/evidence.md);
    read it when the user questions a split or a row does not fit.
 
-3. **Assign each piece by the cost of a wrong answer.** Take the model for
-   each tier from the tier table in `legion:finding-skills`.
+3. **Assign each piece by the cost of a wrong answer.** A piece names a
+   tier, never a model; set `model` from this table. A tier never resolves
+   below this session's model for work whose verdict the user relies on. If
+   the Agent tool's list changes, keep the tiers and name the alias you chose.
+
+   | Tier | For | `model` |
+   |---|---|---|
+   | `cheap` | lookups with no judgment: find files, run commands, read logs | `haiku` |
+   | `standard` | reading material at volume: finders, reviewers, checkers | `sonnet` |
+   | `session` | work the main session builds on | omit `model`: it inherits this session's |
+   | `top` | verdicts the user relies on: verification at depth | `opus`, or a more capable model the Agent tool lists, never below this session's |
 
    | Piece | Tier | Why |
    |---|---|---|

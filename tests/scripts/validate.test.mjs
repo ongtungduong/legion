@@ -57,10 +57,10 @@ test('link out of the skill root fails', () => {
 
 test('non-executable hook fails', () => {
   const root = copyRepo();
-  fs.chmodSync(path.join(root, 'hooks', 'session-start'), 0o644);
+  fs.chmodSync(path.join(root, 'hooks', 'guard'), 0o644);
   const { code, out } = run('validate.mjs', root);
   assert.equal(code, 1, out);
-  assert.match(out, /hooks\/session-start is not executable/);
+  assert.match(out, /hooks\/guard is not executable/);
 });
 
 test('missing registered hook fails', () => {
@@ -198,8 +198,6 @@ const validateRules = [
   ['scenario file inside skills/',(r) => write(r, 'skills/brainstorming/a.scenario.md', '# x\n'), /a\.scenario\.md: skill-development material/],
   ['reference to an unknown legion skill', (r) => edit(r, 'README.md', (t) => `${t}\nSee legion:nope.\n`), /README\.md: reference "legion:nope" does not match any skill/],
   ['broken link inside a skill', (r) => edit(r, 'skills/creating-skills/SKILL.md', (t) => `${t}\nSee [x](references/nope.md).\n`), /creating-skills\/SKILL\.md: broken link "references\/nope\.md"/],
-  ['finding-skills skill missing', (r) => rm(r, 'skills/finding-skills'), /skills\/finding-skills is required/],
-  ['finding-skills map missing a skill', (r) => edit(r, 'skills/finding-skills/SKILL.md', (t) => t.replaceAll('legion:creating-skills', 'legion-creating-skills')), /map does not route to legion:creating-skills/],
   ['README missing', (r) => rm(r, 'README.md'), /README\.md is missing/],
   ['README skill table missing a skill', (r) => edit(r, 'README.md', (t) => t.replaceAll('`creating-skills`', 'skill creator')), /README\.md: skill table does not list `creating-skills`/],
   ['trigger file for no skill', (r) => write(r, 'evals/triggers/ghost.json', '{}\n'), /evals\/triggers\/ghost\.json: no skill named "ghost"/],
@@ -217,7 +215,7 @@ const validateRules = [
   ['grader with unclosed frontmatter', (r) => edit(r, `${quietCase}/graders/not-fired.md`, (t) => t.replace(/^---\n/, '--\n')), /graders\/not-fired\.md: missing or unclosed frontmatter/],
   ['grader of an unknown type', (r) => edit(r, `${quietCase}/graders/not-fired.md`, (t) => t.replace('type: tool_used', 'type: vibes')), /not-fired\.md: grader type "vibes" is not one of/],
   ['grader whose input_match is not a regex', (r) => edit(r, `${quietCase}/graders/not-fired.md`, (t) => t.replace(/^input_match:.*$/m, "input_match: '(['")), /graders\/not-fired\.md: input_match is not a valid regex/],
-  ['eval case named for no skill', (r) => fs.renameSync(path.join(r, quietCase), path.join(r, 'evals/plugin/nobody-stays-quiet-on-x')), /evals\/plugin\/nobody-stays-quiet-on-x: name must start with a skill name or "finding-skills-"/],
+  ['eval case named for no skill', (r) => fs.renameSync(path.join(r, quietCase), path.join(r, 'evals/plugin/nobody-stays-quiet-on-x')), /evals\/plugin\/nobody-stays-quiet-on-x: name must start with a skill name/],
   ['quiet case that does not assert the skill stayed unused', (r) => edit(r, `${quietCase}/graders/not-fired.md`, (t) => t.replace('max: 0', 'max: 1')), /creating-skills-stays-quiet-on-plan-request: a stays-quiet case needs a tool_used grader on Skill with max: 0 whose input_match matches legion:creating-skills/],
   ['quiet case whose max: 0 grader watches another tool', (r) => edit(r, `${quietCase}/graders/not-fired.md`, (t) => t.replace('tool: Skill', 'tool: Bash')), /creating-skills-stays-quiet-on-plan-request: a stays-quiet case needs a tool_used grader on Skill/],
   ['quiet case whose max: 0 grader names another skill', (r) => edit(r, `${quietCase}/graders/not-fired.md`, (t) => t.replaceAll('creating-skills', 'planning')), /creating-skills-stays-quiet-on-plan-request: a stays-quiet case needs a tool_used grader on Skill/],
@@ -233,10 +231,10 @@ const validateRules = [
   ['kind declared for a case that does not exist', (r) => json(r, 'evals/grader-kinds.json', (j) => ({ ...j, 'brainstorming-ghost': { x: 'lift' } })), /evals\/grader-kinds\.json: brainstorming-ghost\/x names no grader/],
   ['kind declared for a routing grader', (r) => json(r, 'evals/grader-kinds.json', (j) => { j['brainstorming-ab-small-flag']['skill-fired'] = 'lift'; return j; }), /brainstorming-ab-small-flag\/skill-fired: a tool_used grader on Skill is a routing grader by type/],
   // Grader bodies: what the CLI compiles or sends to the judge.
-  ['regex grader with inline flags', (r) => edit(r, 'evals/plugin/finding-skills-stays-quiet-on-question/graders/direct-answer.md', (t) => t.replace(/^pattern:.*$/m, "pattern: '(?i)exclusive'").replace(/^flags:.*\n/m, '')), /direct-answer\.md: pattern does not compile as a JavaScript RegExp .*; move inline flags such as \(\?i\) to flags:/],
-  ['regex grader with a pattern that does not compile', (r) => edit(r, 'evals/plugin/finding-skills-stays-quiet-on-question/graders/direct-answer.md', (t) => t.replace(/^pattern:.*$/m, "pattern: '(['")), /direct-answer\.md: pattern does not compile as a JavaScript RegExp/],
-  ['regex grader with unknown flags', (r) => edit(r, 'evals/plugin/finding-skills-stays-quiet-on-question/graders/direct-answer.md', (t) => t.replace(/^flags:.*$/m, 'flags: x')), /direct-answer\.md: flags "x" are not JavaScript RegExp flags/],
-  ['regex grader without a pattern', (r) => write(r, 'evals/plugin/finding-skills-stays-quiet-on-question/graders/direct-answer.md', '---\ntype: regex\n---\n'), /direct-answer\.md: regex grader has no pattern/],
+  ['regex grader with inline flags', (r) => edit(r, 'evals/plugin/debugging-fires-on-what-broke/graders/report-lines.md', (t) => t.replace(/^pattern:.*$/m, "pattern: '(?i)exclusive'").replace(/^flags:.*\n/m, '')), /report-lines\.md: pattern does not compile as a JavaScript RegExp .*; move inline flags such as \(\?i\) to flags:/],
+  ['regex grader with a pattern that does not compile', (r) => edit(r, 'evals/plugin/debugging-fires-on-what-broke/graders/report-lines.md', (t) => t.replace(/^pattern:.*$/m, "pattern: '(['")), /report-lines\.md: pattern does not compile as a JavaScript RegExp/],
+  ['regex grader with unknown flags', (r) => edit(r, 'evals/plugin/debugging-fires-on-what-broke/graders/report-lines.md', (t) => t.replace(/^flags:.*$/m, 'flags: x')), /report-lines\.md: flags "x" are not JavaScript RegExp flags/],
+  ['regex grader without a pattern', (r) => write(r, 'evals/plugin/debugging-fires-on-what-broke/graders/report-lines.md', '---\ntype: regex\n---\n'), /report-lines\.md: regex grader has no pattern/],
   ['llm grader without criteria', (r) => write(r, 'evals/plugin/brainstorming-ab-small-flag/graders/flip-condition.md', '---\ntype: llm\n---\n'), /flip-condition\.md: llm grader has no criteria/],
   // Model tiers: a skill names a tier for a dispatch, never a model.
   ['skill that pins a model in a dispatch', (r) => edit(r, 'skills/brainstorming/references/grilling.md', (t) => `${t}\nDispatch it on \`model: "opus"\`.\n`), /brainstorming\/references\/grilling\.md:\d+: pins a model \(model: "opus"\); name a tier/],
@@ -300,10 +298,3 @@ for (const [name, mutate, expected] of triggerRules) {
   });
 }
 
-test('trigger-evals scores the finding-skills map row with the description', () => {
-  const root = copyRepo();
-  edit(root, 'skills/finding-skills/SKILL.md', (t) => t.replace('| Creating, editing, or validating a skill |', '| Creating, editing, or validating a skill; quokka zeppelin |'));
-  triggers(root, 'creating-skills', (j) => ({ ...j, positive: [...j.positive, 'quokka zeppelin'] }));
-  const { code, out } = run('trigger-evals.mjs', root);
-  assert.equal(code, 0, out);
-});

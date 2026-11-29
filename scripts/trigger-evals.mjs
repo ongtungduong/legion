@@ -3,8 +3,7 @@
 //
 // Idea from addyosmani/agent-skills (Tier 2): score each prompt against every
 // skill's routing text with TF-IDF cosine similarity. A skill's routing text is
-// its description plus its row in the finding-skills map, the two things a session
-// sees when it picks a skill.
+// its description, what a session sees when it picks a skill.
 //   - every positive prompt must rank its skill #1, unless the case sets a
 //     wider top_k (an explicit, reviewable exception);
 //   - at least 90% of positive prompts rank #1, so exceptions stay rare, and
@@ -18,7 +17,7 @@
 // judge semantics. Behavioral checks need a real model (see docs/roadmap.md).
 import fs from 'node:fs';
 import path from 'node:path';
-import { TRIGGERS_DIR, ROUTER, listSkills, readSkill } from './lib/skills.mjs';
+import { TRIGGERS_DIR, listSkills, readSkill } from './lib/skills.mjs';
 
 const DEFAULT_TOP_K = 1;
 const MIN_RANK1 = 0.9;
@@ -47,19 +46,12 @@ const tokens = (text) => text.toLowerCase().split(/[^a-z0-9]+/).filter((t) => t 
 
 const errors = [];
 const skills = listSkills().filter((s) => {
-  if (s === ROUTER) return false;
   if (readSkill(s)?.data?.description) return true;
   errors.push(`${s}: frontmatter does not parse; run npm run validate`);
   return false;
 });
-// Router map rows: "| <situation> | `legion:<skill>` |", keyed by skill.
-const mapRows = {};
-for (const line of (readSkill(ROUTER)?.text ?? '').split('\n')) {
-  const row = line.match(/^\|(.+)\|\s*`legion:([a-z0-9-]+)`\s*\|\s*$/);
-  if (row) mapRows[row[2]] = `${mapRows[row[2]] ?? ''} ${row[1]}`;
-}
 const descs = Object.fromEntries(skills.map((s) => [s, tokens(`${s.replace(/-/g, ' ')} ${readSkill(s).data.description}`)]));
-const docs = Object.fromEntries(skills.map((s) => [s, [...descs[s], ...tokens(mapRows[s] ?? '')]]));
+const docs = descs;
 
 const df = new Map();
 for (const toks of Object.values(docs)) for (const t of new Set(toks)) df.set(t, (df.get(t) ?? 0) + 1);
@@ -113,7 +105,7 @@ for (const s of skills) {
     errors.push(`${s}: rank-1 ${skillRank1}/${pos.length} (${((100 * skillRank1) / pos.length).toFixed(1)}%) is under the ${100 * MIN_RANK1_SKILL}% per-skill floor`);
   }
   for (const c of neg) {
-    if (c.owner && !skills.includes(c.owner) && c.owner !== ROUTER) errors.push(`${s}: negative owner "${c.owner}" is not a skill`);
+    if (c.owner && !skills.includes(c.owner)) errors.push(`${s}: negative owner "${c.owner}" is not a skill`);
     const ranked = rank(c.prompt).map(([name]) => name);
     if (ranked[0] === s) { errors.push(`${s}: negative prompt ranked this skill #1: "${c.prompt}"`); continue; }
     const mine = ranked.indexOf(s), owner = ranked.indexOf(c.owner);
@@ -124,8 +116,7 @@ if (positives && rank1 / positives < MIN_RANK1) {
   errors.push(`rank-1 rate ${((100 * rank1) / positives).toFixed(1)}% is under the ${100 * MIN_RANK1}% floor; improve descriptions instead of widening top_k`);
 }
 
-// Distinctness is a property of the descriptions alone: the finding-skills map is
-// shared context and would mask two descriptions that say the same thing.
+// Distinctness is a property of the descriptions alone.
 const descVecs = Object.fromEntries(skills.map((s) => [s, vector(descs[s])]));
 for (let i = 0; i < skills.length; i++) {
   for (let j = i + 1; j < skills.length; j++) {

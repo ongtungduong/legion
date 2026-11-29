@@ -8,7 +8,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { ROOT, SKILLS_DIR, TRIGGERS_DIR, ROUTER, listSkills, readSkill, parseFrontmatter, walk, rel } from './lib/skills.mjs';
+import { ROOT, SKILLS_DIR, TRIGGERS_DIR, listSkills, readSkill, parseFrontmatter, walk, rel } from './lib/skills.mjs';
 import { DECLARED_KINDS, isRoutingGrader, loadGraderKinds } from './lib/grader-kinds.mjs';
 
 const errors = [];
@@ -57,7 +57,7 @@ for (const name of skills) {
   if (lines > WARN_LINES) warn(`${where}/SKILL.md has ${lines} lines (soft limit ${WARN_LINES})`);
   if (!/^# .+/m.test(skill.body)) err(`${where}/SKILL.md: needs a top-level "# Title" heading`);
 
-  if (name !== ROUTER && !fs.existsSync(path.join(TRIGGERS_DIR, `${name}.json`))) {
+  if (!fs.existsSync(path.join(TRIGGERS_DIR, `${name}.json`))) {
     err(`${where}: missing evals/triggers/${name}.json`);
   }
 }
@@ -97,17 +97,10 @@ for (const file of mdFiles) {
   }
 }
 
-// --- Router, README, trigger files -----------------------------------------
-const router = readSkill(ROUTER);
-if (!router) err(`skills/${ROUTER} is required (the session-start hook injects it)`);
+// --- README, trigger files --------------------------------------------------
 const readme = fs.existsSync(path.join(ROOT, 'README.md')) ? fs.readFileSync(path.join(ROOT, 'README.md'), 'utf8') : '';
 if (!readme) err('README.md is missing');
 for (const name of skills) {
-  if (name === ROUTER) continue;
-  const userInvoked = readSkill(name)?.data?.['disable-model-invocation'] === 'true';
-  if (router && !userInvoked && !router.text.includes(`legion:${name}`)) {
-    err(`skills/${ROUTER}: map does not route to legion:${name}`);
-  }
   if (readme && !readme.includes(`\`${name}\``)) err(`README.md: skill table does not list \`${name}\``);
 }
 if (fs.existsSync(TRIGGERS_DIR)) {
@@ -126,8 +119,7 @@ if (fs.existsSync(TRIGGERS_DIR)) {
 const EVALS_DIR = path.join(ROOT, 'evals', 'plugin');
 // Grader types of `claude plugin eval` (Claude Code 2.1.322 case schema).
 const GRADER_TYPES = new Set(['llm', 'regex', 'tool_used', 'tool_order', 'file_exists', 'baseline']);
-const modelSkills = skills.filter((s) => s !== ROUTER);
-const casePrefixes = [...modelSkills, ROUTER].sort((a, b) => b.length - a.length);
+const casePrefixes = [...skills].sort((a, b) => b.length - a.length);
 // The Skill tool input a call to legion:<name> produces, for input_match.
 const skillCall = (name) => JSON.stringify({ skill: `legion:${name}` });
 const cases = { fires: new Set(), quiet: new Set() };
@@ -143,10 +135,9 @@ if (fs.existsSync(EVALS_DIR)) {
     const where = `evals/plugin/${entry.name}`;
     const dir = path.join(EVALS_DIR, entry.name);
     const owner = casePrefixes.find((p) => entry.name.startsWith(`${p}-`));
-    if (!owner) err(`${where}: name must start with a skill name or "${ROUTER}-"`);
+    if (!owner) err(`${where}: name must start with a skill name`);
     const quiet = entry.name.includes('-stays-quiet-');
-    // The finding-skills quiet case must cover a call to any skill.
-    const watched = owner === ROUTER ? modelSkills : [owner];
+    const watched = [owner];
 
     const promptFile = path.join(dir, 'prompt.md');
     if (fs.existsSync(promptFile)) {
@@ -198,7 +189,7 @@ if (fs.existsSync(EVALS_DIR)) {
       else assertsUsed = true;
     }
     if (quiet && owner && !assertsUnused) {
-      err(`${where}: a stays-quiet case needs a tool_used grader on Skill with max: 0 whose input_match matches legion:${watched.length === 1 ? owner : '<any skill>'}`);
+      err(`${where}: a stays-quiet case needs a tool_used grader on Skill with max: 0 whose input_match matches legion:${owner}`);
     }
     if (assertsUnused && quiet) cases.quiet.add(owner);
     if (assertsUsed && !quiet) cases.fires.add(owner);
@@ -213,7 +204,7 @@ for (const [caseName, declared] of Object.entries(graderKinds ?? {})) {
   }
 }
 for (const name of skills) {
-  if (name === ROUTER || readSkill(name)?.data?.['disable-model-invocation'] === 'true') continue;
+  if (readSkill(name)?.data?.['disable-model-invocation'] === 'true') continue;
   if (!cases.fires.has(name)) err(`${name}: no firing eval case in evals/plugin/ (a case named ${name}-<behavior> with a tool_used grader on Skill that matches legion:${name})`);
   if (!cases.quiet.has(name)) err(`${name}: no stays-quiet eval case in evals/plugin/ (a case named ${name}-stays-quiet-<prompt>)`);
 }

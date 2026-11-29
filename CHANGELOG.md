@@ -1,5 +1,18 @@
 # Changelog
 
+## 3.0.0 - 2026-11-29
+
+Removed
+
+- Breaking: the `finding-skills` skill, the SessionStart hook
+  (`hooks/session-start`) that injected it, its five eval cases, and the router
+  checks in `scripts/`. Skills are reached through their own descriptions.
+
+Changed
+
+- The subagent tier table (`cheap`, `standard`, `session`, `top`) moves to
+  `orchestrating-subagents`; `auditing-security` points there.
+
 ## 2.0.2 - 2026-11-27
 
 Fixed
