@@ -1,5 +1,23 @@
 # Changelog
 
+## 3.2.1 - 2026-11-30
+
+Fixed
+
+- `planning` unattended mode: a task is parked once the escalation order of
+  `orchestrating-subagents` is spent, instead of after a separate count of
+  two attempts that contradicted it; the run log is that skill's ledger
+  (`.legion/runs/<topic>/ledger.md`), so one run keeps one state file.
+- `planning` unattended hand-off settles every `Ask first` boundary of the
+  source design, and says how the run starts (a fresh session with
+  `orchestrating-subagents`, in a permission mode that does not prompt).
+- `planning` engineering reference: a repo check that fails on any change
+  until release work is done puts that release step in the first task.
+- `brainstorming` grill-me and `planning` hand-off write their questions in
+  the language of the conversation.
+- `brainstorming` grill-me: when a design doc follows the playback, one
+  approval covers both, instead of a confirm followed at once by an approval.
+
 ## 3.2.0 - 2026-11-30
 
 Added

@@ -202,7 +202,7 @@ needs the cause.
    each `Not doing` item (defer or keep), the pre-mortem questions, open
    facts from step 2, and the approval itself (approve, or change
    something). Each question stands alone, since the dialog may hide the
-   plan text; put your recommendation first, labeled "(Recommended)", with
+   plan text, and is written in the language of the conversation; put your recommendation first, labeled "(Recommended)", with
    its reason and what it costs in the description. Estimates on the
    critical path whose basis is "judgment" go in the same call. Without a
    selection tool, ask the same questions as text with lettered options.
