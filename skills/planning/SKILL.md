@@ -2,15 +2,15 @@
 name: planning
 description: >-
   Turns an approved design, a settled goal, or clear requirements into a
-  plan of small, concrete tasks, in any domain: each task produces one
+  plan of small tasks, in any domain: each task produces one
   checkable result, names its inputs, what it depends on, what may run
   beside it, and how its done state is checked, ordered by dependency with
   shared decisions first, worked back from the done state, with checkpoints,
-  a reversible path for what cannot be taken back, and a pre-mortem. For
+  a way back for what cannot be undone, and a pre-mortem. For
   software, infrastructure, or data work it reads the commands and paths of
   the repo and keeps every step green and safe to ship. Use when the
   direction is settled and the next step is the order of work: "write the
-  plan", "write the implementation plan", "break this into tasks", "split this into small steps", "sequence
+  plan", "write the implementation plan", "break this into tasks", "split this into small steps", "run it overnight unattended", "sequence
   the PRs", "plan the rollout", "plan backward from the deadline", "what is
   the critical path", "so several agents can work in parallel", for a
   feature, a refactor, an event, a launch, a process change, or a hire, even
@@ -38,6 +38,13 @@ Planning is read-only: nothing is built, booked, sent, or changed until the
 user approves the plan, since work done now pins choices the review has not
 seen.
 
+**Unattended plans.** When the user asks for a plan an agent runs without
+them after approval ("run it overnight", "unattended", "AFK", "no questions
+after approval"), read [references/unattended.md](references/unattended.md)
+at step 2 and apply it at steps 5, 6, 8, and 9: every decision a person
+would make during the run is made before approval. Without that request, do
+not use it: a person who is present is cheaper to ask.
+
 ## Backward planning and the lenses
 
 The method that carries the lenses is **backward planning**: from the done
@@ -62,7 +69,7 @@ depth.
 
 | Size | When | What applies |
 |---|---|---|
-| Small | One coherent change or deliverable: up to about five tasks, one team or doer, nothing irreversible, done within days | Done state, `Not doing`, Checks, and the task list. The task order is the critical path; buffer is one line; no rolling wave; the only checkpoint is the end. Pre-mortem: one or two reasons. Template header: Goal, Done state, Source, Checks, Not doing; drop the other header fields and the sections that would stay empty |
+| Small | One coherent change or deliverable: up to about five tasks, one team or doer, nothing irreversible, done within days | Done state, `Not doing`, Checks, and the task list. The task order is the critical path; buffer is one line; no rolling wave; the only checkpoint is the end. Pre-mortem: one or two reasons. Template header: Goal, Done state, Source, Checks, Not doing; drop the other header fields and the sections that would stay empty. An unattended small plan also keeps what `references/unattended.md` lists |
 | Project | Several deliverables, teams, or systems, an irreversible step, several people or agents, outside dependencies, or weeks of work | Everything in this skill and the full template |
 
 ## Workflow
@@ -143,7 +150,8 @@ needs the cause.
    use, money paid, a contract signed, an announcement made) is staged:
    the reversible part first, a point to confirm, then the irreversible
    part, with what undoes or limits it and the signal that says it is safe
-   to go on. For a schema, data, API, config, or infrastructure change, read
+   to go on. In an unattended plan the confirm point is a gate authorized at
+   hand-off. For a schema, data, API, config, or infrastructure change, read
    [references/rollout-safety.md](references/rollout-safety.md).
 6. **Write the plan** from [assets/plan-template.md](assets/plan-template.md)
    into `.legion/plans/YYYY-MM-DD-<topic>.md`, unless the project names
@@ -156,7 +164,8 @@ needs the cause.
    one thing, with the fields from step 4 and its rollback when step 5
    applies. A reference to another task points at that task's Produces
    line. Place a checkpoint every two or three tasks and at each milestone:
-   the whole checked end to end, and a review before the next tasks.
+   the whole checked end to end, and a review before the next tasks (in an
+   unattended plan, an automated gate under its stop rules).
 7. **Pre-mortem.** Assume the plan was carried out exactly and the goal still
    failed. List five or more candidate reasons, each naming the task,
    decision, party, or assumption at fault, and rate each for likelihood and
@@ -185,7 +194,8 @@ needs the cause.
    - [ ] (project) every far milestone has a done criterion and the
          checkpoint where it gets detailed;
    - [ ] every Watch point has its task, and every pre-mortem reason has a
-         countermeasure in the plan.
+         countermeasure in the plan;
+   - [ ] (unattended) the self-review lines in `references/unattended.md`.
 9. **Hand off.** Link the plan and ask the user to review it. Ask the
    decisions only the user can make as one selection call (`AskUserQuestion`
    in Claude Code, up to 4 questions; carry the rest): the low-value tail and
@@ -196,6 +206,8 @@ needs the cause.
    its reason and what it costs in the description. Estimates on the
    critical path whose basis is "judgment" go in the same call. Without a
    selection tool, ask the same questions as text with lettered options.
+   An unattended plan is approved with no question pending; its hand-off
+   follows `references/unattended.md`.
 
    Do not start the work until the user has approved the plan. Then offer
    how to carry it out: when agents will do the tasks, call the Skill tool

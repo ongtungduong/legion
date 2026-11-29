@@ -9,7 +9,8 @@
     "The launch date is fixed for March 1, plan backward from it and show the critical path",
     "Break this feature into tasks that several agents can build in parallel",
     "Plan our first customer conference backward from the March date",
-    "Break the office move into small tasks with owners and dependencies"
+    "Break the office move into small tasks with owners and dependencies",
+    "Plan this so an agent can run it overnight without asking me"
   ],
   "negative": [
     {

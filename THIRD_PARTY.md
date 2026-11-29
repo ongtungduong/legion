@@ -10,6 +10,7 @@ copied; the table says what came from where.
 |---|---|
 | `skills/brainstorming` | superpowers `brainstorming`; addy `spec-driven-development` (spec sections, boundaries) |
 | `skills/brainstorming/references/grill-me.md` | mattpocock `grilling` and `grill-me` (design tree, rounds over the frontier, facts looked up rather than asked, non-blocking lookups, confirmation before acting) |
+| `skills/planning/references/unattended.md` | mattpocock AFK workflow: the day shift / night shift split (people plan and approve, agents implement unattended) from Matt Pocock's post https://x.com/mattpocockuk/status/2048159313357598989 (read via search summary 2026-11-30), `skills/engineering/to-tickets/SKILL.md` (agent-grabbable tickets with blocking edges, sized to one context) and `sandcastle` `docs/guide/iterations.md` (a loop that ends on a completion signal), read 2026-11-30; rewritten as a plan mode where every mid-run decision is made before approval |
 | `skills/planning` | superpowers `writing-plans`; addy `planning-and-task-breakdown` (read-only planning, dependency graph, vertical slices, file-count sizing and split rules, checkpoints every few steps, never overwriting an unfinished plan, tracker as task target, parallelization) and its `shared/definition-of-done.md` (the project's standing bar, read from the repo rather than restated) |
 | `evals/plugin/` | addy `evals/plugin` (case layout and grader patterns) |
 | `.github/workflows/ci.yml` | addy `.github/workflows/test-plugin-install.yml` (reduced to `npm test` and shellcheck) |

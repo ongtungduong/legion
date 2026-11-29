@@ -1,5 +1,30 @@
 # Changelog
 
+## 3.2.0 - 2026-11-30
+
+Added
+
+- `planning` writes **unattended** plans when the user asks for a plan an
+  agent runs without them after approval ("run it overnight", "AFK", "no
+  questions after approval"): `references/unattended.md`. Every decision a
+  person would make during the run is made before approval: Done lines are
+  checks the agent runs, irreversible steps become gates the user authorizes
+  at hand-off (or move to a new `After the run` section), checkpoints are
+  automated gates, each assumption names the signal that breaks it, and stop
+  rules park a failing task and its dependents while independent work goes
+  on, with a run log in `.legion/runs/`. Plans not requested as unattended
+  are unchanged. Adapted from the day shift / night shift split of
+  mattpocock's AFK workflow.
+- Eval case `planning-writes-unattended-plan` and a trigger case for an
+  overnight run.
+
+Changed
+
+- `orchestrating-subagents` parks a task too big for one context in a plan
+  marked `Run: unattended`, instead of sending the split to the user.
+- `planning` description: adds "run it overnight unattended"; shortened
+  elsewhere to stay under 1024 characters.
+
 ## 3.1.0 - 2026-11-29
 
 Changed

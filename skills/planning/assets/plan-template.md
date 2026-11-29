@@ -13,6 +13,11 @@
 **Critical path:** <the chain of tasks that sets the end date, its estimate, and the buffer protecting it>
 **Parallel streams:** <tasks that can run at the same time once their shared-decision task is done, and tasks that must run in sequence, with why>
 **Detailed to:** <the last milestone in full detail; later milestones are detailed at their checkpoint>
+**Run:** <unattended plans only: `unattended`, and the run log path `.legion/runs/YYYY-MM-DD-<topic>.md`>
+
+## After the run
+<Unattended plans only: the work only a person can do, in order, each with
+the task it follows.>
 
 ## Global constraints
 <Work-wide requirements copied verbatim from the source, and the standing
