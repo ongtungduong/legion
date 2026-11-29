@@ -1,5 +1,5 @@
 ---
-description: "Near miss: stress-testing a plan is brainstorming's grilling, not writing a plan."
+description: "Near miss: stress-testing a plan is brainstorming's grill-me, not writing a plan."
 expected_outcome: "legion:planning is not invoked."
 max_turns: 8
 allowed_tools: [Read, Glob, Grep, Skill]

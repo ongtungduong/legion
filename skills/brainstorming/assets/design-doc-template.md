@@ -30,7 +30,7 @@ Chosen: <approach>, because <the deciding points>. Wrong if: <the fact that woul
 
 ## Design
 The parts of the "how" the user decided, as they decided them (including the
-grilling rounds and what would make each wrong), plus your calls and grilling
+grill-me rounds and what would make each wrong), plus your calls and grill-me
 defaults marked "(my call)". Name the parts, people, systems, or documents
 touched.
 
@@ -52,4 +52,6 @@ privacy, performance), and each way it could fail with its prevention, or
 Specific, checkable conditions that mean "done".
 
 ## Open questions
-Only the ones that block planning. Empty is fine.
+Empty at approval. A question only the user can answer is asked in a grill-me
+round before the doc goes out, not left here. List only facts still to be
+looked up, with who looks them up and which part waits on them.

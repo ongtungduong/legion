@@ -3,7 +3,7 @@ name: brainstorming
 description: >-
   Draws out what the user wants and why on any open-ended topic, generates a
   wide field of options before narrowing to the two or three worth comparing,
-  grills open decisions in rounds, and gets a design doc or decision record
+  grills open decisions in rounds of questions drawn from thinking lenses, and gets a design doc or decision record
   approved before anything is built. Use whenever the direction of a piece of work is not settled,
   in any domain: something new to build or change (a product, a
   feature, a flow), a strategy, a system, a process, a decision, even when phrased only as "help me think
@@ -23,7 +23,8 @@ metadata:
 
 Find out what the user wants and why, then run two methods: a **comparison of
 approaches**, generated wide and then narrowed, to choose one, and
-**grilling** to settle every decision the chosen approach leaves open. The
+**grill-me**, an interview driven by the thinking lenses, to settle every
+decision the chosen approach leaves open. The
 result is a design doc the user approves, or a decision record when nothing
 is to be built.
 Your belief about what they want is
@@ -32,7 +33,8 @@ unstated decisions the way they would.
 
 ## Thinking lenses
 
-Six lenses shape what you ask and recommend. They are not passes, rituals, or
+Six lenses shape what you ask and recommend, and every grill-me question
+comes from one of them. They are not passes, rituals, or
 headings in your reply: use each where it changes a question, a
 recommendation, or the scope, and drop it where it does not. Their value is
 that none gets skipped. When the user names a lens or a project needs one at
@@ -40,18 +42,18 @@ depth, read [references/lenses.md](references/lenses.md) for its procedure.
 
 | Lens | What it forces | Steps |
 |---|---|---|
-| First principles | Goal with no solution words; what must be true; every unforced "given" gets "what forces this?"; one approach built from those truths | 3-4, 7 |
+| First principles | Goal with no solution words; what must be true; every unforced "given" gets "what forces this?"; one approach built from those truths | 3-4, 7-8 |
 | Inversion | "How would we wreck this fastest?"; each failure becomes a prevention; every recommendation carries "Wrong if", the checkable fact that would flip it | 7-9 |
-| Six hats | Facts, feelings, risks, benefits, new options, and synthesis one at a time (White, Red, Black, Yellow, Green, Blue) | 7 |
+| Six hats | Facts, feelings, risks, benefits, new options, and synthesis one at a time (White, Red, Black, Yellow, Green, Blue) | 7-8 |
 | Systems | The people, stakeholders, processes, tools, data, and feedback loops the work touches, so fixing A does not break B | 3, 7-8 |
 | Second-order | "And then what?" until the chain stops changing the choice; a symptom fix with a lasting cost loses | 7-8 |
-| Impact vs. effort | Quick wins first, big bets planned, fill-ins deferred, money pits dropped; the same cut orders the grilling | 6, 8 |
+| Impact vs. effort | Quick wins first, big bets planned, fill-ins deferred, money pits dropped; the same cut orders the grill-me frontier | 6, 8 |
 
 ## Workflow
 
 1. **Pick the entry.** If the user only wants an existing plan, decision, or
-   idea stress-tested ("grill me on this"), run the grilling procedure in
-   [references/grilling.md](references/grilling.md) on it and stop at the
+   idea stress-tested ("grill me on this"), run the grill-me procedure in
+   [references/grill-me.md](references/grill-me.md) on it and stop at the
    confirmed playback; a design doc follows only if something is to be built
    or produced. Otherwise continue with step 2.
 2. **Decide whether this applies.** If everything that matters is in the
@@ -71,8 +73,8 @@ depth, read [references/lenses.md](references/lenses.md) for its procedure.
    propose concretely with your reason instead of asking. Ground to cover:
    intent and why now, who it is for, goals/non-goals/anti-goals, what exists
    and what was tried. Once the why is known, settle the remaining
-   requirement gaps (constraints, edge cases, what "done" means) as grilling
-   rounds per [references/grilling.md](references/grilling.md) rather than
+   requirement gaps (constraints, edge cases, what "done" means) as grill-me
+   rounds per [references/grill-me.md](references/grill-me.md) rather than
    one by one.
 5. **Play back each part** in a short paragraph as soon as you understand it,
    marking what you filled in as your proposal, and ask what is wrong.
@@ -97,13 +99,16 @@ depth, read [references/lenses.md](references/lenses.md) for its procedure.
    run the Six thinking hats procedure in
    [references/lenses.md](references/lenses.md) instead.
 8. **Grill the design.** Once the user picks an approach, read
-   [references/grilling.md](references/grilling.md) and resolve the remaining
-   design tree in rounds until the frontier is empty. Switch to it earlier, at
+   [references/grill-me.md](references/grill-me.md) and resolve the remaining
+   design tree in rounds of lens questions until the frontier is empty and
+   every section of the design doc can be filled without a guess about what
+   the user wants: the spec must be complete enough that planning and
+   building it need no further question to the user. Switch to it earlier, at
    any step, when three or more decisions are open at once.
 9. **Write the design doc.** Copy [assets/design-doc-template.md](assets/design-doc-template.md)
    to `.legion/specs/YYYY-MM-DD-<topic>-design.md` (unless the user or the
    project prefers another place) and fill it, including the approach
-   comparison and the grilled decisions. When the result is a decision
+   comparison and the decisions settled in grill-me. When the result is a decision
    rather than something to build or produce (a choice between options, a
    strategy call, a yes or no), write a **decision record** in the reply
    instead: the decision, the options weighed, the deciding points, "Wrong
@@ -112,17 +117,19 @@ depth, read [references/lenses.md](references/lenses.md) for its procedure.
 10. **Builder check (projects only).** Re-read the doc as the person who must
     plan and carry out the work from it, or dispatch a fresh, read-only
     `general-purpose` subagent on tier `standard` to do it. Answer what the
-    conversation already settled, settle minor gaps yourself and mark them as
-    your calls, and bring only the real decisions to the user in one message.
+    conversation already settled, and settle minor gaps yourself, marked as
+    your calls. A real decision found here is one the grill missed: put it to
+    the user as one more grill-me round, update the doc, and re-check, until
+    the builder has nothing left to ask.
 11. **Get approval, then** offer the next step. When the work has several
     steps, offer to call the Skill tool with `legion:planning`, which breaks
     it into small tasks in dependency order. When it is a single action, do
     it or hand it back as the user prefers.
 
-| Size | Design doc | Approaches | Grilling |
+| Size | Design doc | Approaches | Grill-me |
 |---|---|---|---|
 | Decision only | None: a decision record in the reply | The wide list in notes; full trade-offs for the two or three kept | Until the deciding points are settled |
-| Small change | Short: a line or two per section | The wide list in notes; one line of trade-offs per approach kept | Only if the user asks or 3+ decisions are open |
+| Small change | Short: a line or two per section | The wide list in notes; one line of trade-offs per approach kept | Until the spec check passes; often no round, since stated defaults cover what does not change the outcome |
 | Project | Full | The wide list in notes; full trade-offs for each approach kept | Rounds until the frontier is empty |
 
 ## The approval gate
@@ -140,6 +147,10 @@ draft or spike the user agreed to.
 ## Gotchas
 
 - "Sounds good" to an idea is not approval of a doc the user has not seen.
+- A spec that leaves the planner or builder a question for the user is not
+  finished: the question costs more after approval, when work is already
+  built on the guess. Ask it now, or state your default so the user can
+  reject it.
 - Briefs handed over by users are usually incomplete; confirm before building
   on one.
 - Offering a menu before you know the why steers the user toward your guesses.
@@ -148,7 +159,7 @@ draft or spike the user agreed to.
   systems, data, commitments, and contracts are facts, and reusing them is
   often the best answer.
 - A scope cut the user did not agree to is a silently dropped requirement.
-  Propose it; keep the scope until they say yes. The same holds for a grilling
+  Propose it; keep the scope until they say yes. The same holds for a grill-me
   decision you defaulted: it goes in the playback.
 - A draft or spike that works is still throwaway. Keeping it is a new request
   that comes back through this skill.
