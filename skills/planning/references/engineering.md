@@ -102,3 +102,7 @@ data that breaks the new rule.
   not atomic in production: the old version still runs during the deploy.
 - The dependency added with its first use, and the table with its first
   reader, beat a standalone "setup" task.
+- A repo check that fails on any change until release work is done (a
+  version that must be bumped, a changelog entry that must exist) turns the
+  first task red, however small. Put that release step in the first task, not
+  the last.

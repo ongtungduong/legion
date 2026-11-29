@@ -20,7 +20,7 @@ rules: a person who is present is cheaper to ask than a rule is to write.
 
 | Part | In an unattended plan | Why |
 |---|---|---|
-| Header | `**Run:** unattended`, and the run log path `.legion/runs/YYYY-MM-DD-<topic>.md` | The doer must know no one will answer, and where to leave what happened |
+| Header | `**Run:** unattended`, and the run log: the ledger `.legion/runs/<topic>/ledger.md` that `legion:orchestrating-subagents` keeps | The doer must know no one will answer, and where to leave what happened; one file, so the run's state never splits in two |
 | Size | Even a small plan keeps Global constraints (for the stop rules), Assumptions, and `After the run` | Those are where the doer looks when something goes wrong |
 | Checks (step 2) | For each task, name the check the doer runs itself. A task with no such check gets an earlier task that builds one, when that can run unattended; otherwise it moves to `After the run` | Without a check that exposes a poor result, the doer reports done on work nobody verified |
 | Done when | A command or check the doer runs, with its expected result. A review or sign-off does not qualify. Outside software, a check on the result qualifies: the file exists, has the required sections, the totals match | No one is there to accept the result |
@@ -33,11 +33,13 @@ rules: a person who is present is cheaper to ask than a rule is to write.
 
 Copy these into Global constraints:
 
-- A task that fails its Done check twice, whose assumption signal fires, or
-  that is too big for one context is **parked**: write the reason to the run
-  log, park every task that depends on it, and keep running the tasks that do
-  not. Two attempts match the two-round cap of a review-and-fix loop; a
-  third rarely succeeds where two failed.
+- A task that still fails its Done check after the escalation order of
+  `legion:orchestrating-subagents` (a way to verify, then effort, then the
+  next tier), whose assumption signal fires, or that is too big for one
+  context is **parked**: write the reason to the run log, park every task
+  that depends on it, and keep running the tasks that do not. That
+  escalation is the retry budget: past it, another attempt rarely succeeds
+  and only spends the night.
 - The doer does not replan, split a task, or widen its Scope. Each of those
   is a decision the user did not approve.
 - The run ends when no task is left to start (every task done or parked).
@@ -50,9 +52,18 @@ Copy these into Global constraints:
 
 An unattended plan is approved with no question pending. Every open fact
 from step 2 and every pre-mortem question is answered now, or the tasks that
-depend on it move to `After the run`. Ask the irreversible steps as one
-multiSelect question (authorize which), since the selection call holds four
-questions.
+depend on it move to `After the run`. So does every `Ask first` item in the
+source's Boundaries: settle it now (it becomes Always, Never, or a gate the
+user authorizes), or its tasks move to `After the run`; left as is, it is a
+question the doer will want to ask at night. Ask the irreversible steps as
+one multiSelect question (authorize which), since the selection call holds
+four questions.
+
+After approval, say how the run starts: a fresh session that calls the
+Skill tool with `legion:orchestrating-subagents` on the plan's path, in a
+permission mode that lets the tools the tasks need run without a prompt. A
+permission prompt is a question too: the first one stalls the run until
+morning.
 
 ## Self-review lines
 

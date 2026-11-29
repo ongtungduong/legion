@@ -74,11 +74,15 @@ silently.
    the tree back in a short summary: the goal, each decision with its lens
    and "Wrong if", every default and assumption so it can be rejected. Do
    not act on it until the user confirms it (a selection: confirm, or change
-   something).
+   something). When a design doc follows, write the doc from the playback
+   and ask for one approval of both: a confirm of the tree followed at once
+   by an approval of the doc asks the user the same thing twice.
 
 ## Output format
 
-One question per open decision in the selection call:
+One question per open decision in the selection call, written in the
+language of the conversation (question, header, and options), not in the
+language of this skill:
 
 - **question**: self-contained, since the dialog may hide earlier text. Open
   with the lens that raised it ("Inversion: ...", "Systems: ..."), then the

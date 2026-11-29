@@ -1,6 +1,6 @@
 {
   "name": "legion",
-  "version": "3.2.0",
+  "version": "3.2.1",
   "private": true,
   "description": "Legion: general-purpose and engineering skills plugin for Claude Code",
   "type": "module",

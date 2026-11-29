@@ -162,7 +162,9 @@ first two outweigh the third; otherwise do the work yourself.
 
 9. **Keep state outside your context on long runs.** With more than a
    handful of pieces, keep a ledger in `.legion/runs/<topic>/ledger.md`:
-   each piece, its status, and its result's path. Your memory of what was
+   each piece, its status, and its result's path. A plan marked `Run:
+   unattended` always gets one, and it is that plan's run log: parked
+   pieces with their reason, then the end-of-run summary. Your memory of what was
    dispatched does not survive compaction; a controller without a ledger
    re-dispatches finished work, the most expensive failure there is.
 
