@@ -45,7 +45,7 @@ The deliberate decisions behind the current design, with their reasons, so nobod
 | Source | Taken | Where |
 |---|---|---|
 | superpowers | Hook and router; brainstorm gate before building; plans with a pre-mortem and self-review; naming the break a check catches, proving a check by revert, reviewing for Missing and Extra | `hooks/`, `brainstorming`, `planning`, `implementing-stdd` |
-| mattpocock | Grilling in rounds; debugging from a feedback loop | `brainstorming`, `debugging` |
+| mattpocock | Grill-me in rounds; debugging from a feedback loop | `brainstorming`, `debugging` |
 | addyosmani | Spec structure and boundaries; read-only planning, dependency order, slices and file-count sizes, never overwriting an unfinished plan, tracker targets, parallel streams; spec- and test-driven development; misuse criteria and trust-boundary checks; advisory triage and install-script risk; trigger evals; eval case layout | `brainstorming`, `planning`, `implementing-stdd`, `auditing-security`, `scripts/trigger-evals.mjs`, `evals/plugin/` |
 | duongot-skills | `creating-skills` and its validator | `skills/creating-skills`, `scripts/validate-spec.mjs` |
 | cloudflare | The security audit: guidance and full-audit modes, sandbox rules, coverage ledger, hunting, adversarial validation, findings schema and validators | `skills/auditing-security`, `tests/scripts/auditing-security/` |
@@ -82,7 +82,7 @@ Each model sits where it changes a decision; there is no separate skill for them
 
 | Skill | First principles | Inversion | Systems thinking | Pareto |
 |---|---|---|---|---|
-| `brainstorming` | Lens table; White and Green hats; grilling tree | Lens table; Black hat; grilling "Wrong if" | Lens table (systems, second-order); grilling branches | Lens table (impact vs. effort); scope cut; grilling order |
+| `brainstorming` | Lens table; White and Green hats; grill-me goal and assumption nodes | Lens table; Black hat; grill-me failure nodes and "Wrong if" | Lens table (systems, second-order); grill-me stakeholder and effect nodes | Lens table (impact vs. effort); scope cut; grill-me frontier order |
 | `planning` | Backward planning from the done state; outcome vs. output; definition of done; shared decisions first | Pre-mortem (step 7); planning fallacy; reversible change | Dependency graph, critical path, parallel streams, Produces and Inputs lines; old and new versions side by side (engineering); checkpoints and rolling wave | Leverage, saying no, buffer |
 | `debugging` | Own lens table: facts vs. assumptions, minimization | Own lens table: falsification | Own lens table: delta, bottom-up, nothing is obviously fine; five-whys tree with contributing causes | Own lens table: bisection, common before rare, contain before fixing |
 | `implementing-stdd` | Criteria before change; vague goals made measurable | A new check must fail first; Unchanged checks pin what can break | Read the work, not only its tests, for rules enforced but unchecked | Least change that turns the checks green; Deferred list |

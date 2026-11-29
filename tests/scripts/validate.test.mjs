@@ -49,7 +49,7 @@ test('clean copy passes', () => {
 
 test('link out of the skill root fails', () => {
   const root = copyRepo();
-  edit(root, 'skills/brainstorming/references/grilling.md', (t) => `${t}\nSee [x](../../creating-skills/SKILL.md).\n`);
+  edit(root, 'skills/brainstorming/references/grill-me.md', (t) => `${t}\nSee [x](../../creating-skills/SKILL.md).\n`);
   const { code, out } = run('validate.mjs', root);
   assert.equal(code, 1, out);
   assert.match(out, /leaves the skill root/);
@@ -237,7 +237,7 @@ const validateRules = [
   ['regex grader without a pattern', (r) => write(r, 'evals/plugin/debugging-fires-on-what-broke/graders/report-lines.md', '---\ntype: regex\n---\n'), /report-lines\.md: regex grader has no pattern/],
   ['llm grader without criteria', (r) => write(r, 'evals/plugin/brainstorming-ab-small-flag/graders/flip-condition.md', '---\ntype: llm\n---\n'), /flip-condition\.md: llm grader has no criteria/],
   // Model tiers: a skill names a tier for a dispatch, never a model.
-  ['skill that pins a model in a dispatch', (r) => edit(r, 'skills/brainstorming/references/grilling.md', (t) => `${t}\nDispatch it on \`model: "opus"\`.\n`), /brainstorming\/references\/grilling\.md:\d+: pins a model \(model: "opus"\); name a tier/],
+  ['skill that pins a model in a dispatch', (r) => edit(r, 'skills/brainstorming/references/grill-me.md', (t) => `${t}\nDispatch it on \`model: "opus"\`.\n`), /brainstorming\/references\/grill-me\.md:\d+: pins a model \(model: "opus"\); name a tier/],
 ];
 
 for (const [name, mutate, expected] of validateRules) {

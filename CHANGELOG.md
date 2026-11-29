@@ -1,5 +1,23 @@
 # Changelog
 
+## 3.1.0 - 2026-11-29
+
+Changed
+
+- `brainstorming` renames its grilling method to grill-me
+  (`references/grilling.md` becomes `references/grill-me.md`). The six
+  thinking lenses now generate every grill question: a lens-question table
+  says what each lens asks of a node and what it adds to the design tree,
+  each question opens with the lens that raised it, and the playback lists
+  each decision with its lens. Adds from the mattpocock `grill-me`: lookups
+  do not block the rest of the round.
+- `brainstorming` grills until the spec is complete: an empty frontier is not
+  enough, every section of the design doc (or field of the decision record)
+  must be fillable without a guess about what the user wants, so planning and
+  building need no further question. A gap found by the builder check goes
+  back to the user as one more grill-me round, and the doc's Open questions
+  are empty at approval.
+
 ## 3.0.0 - 2026-11-29
 
 Removed

@@ -9,7 +9,7 @@ copied; the table says what came from where.
 | Legion file(s) | Adapted from |
 |---|---|
 | `skills/brainstorming` | superpowers `brainstorming`; addy `spec-driven-development` (spec sections, boundaries) |
-| `skills/brainstorming/references/grilling.md` | mattpocock `grilling` |
+| `skills/brainstorming/references/grill-me.md` | mattpocock `grilling` and `grill-me` (design tree, rounds over the frontier, facts looked up rather than asked, non-blocking lookups, confirmation before acting) |
 | `skills/planning` | superpowers `writing-plans`; addy `planning-and-task-breakdown` (read-only planning, dependency graph, vertical slices, file-count sizing and split rules, checkpoints every few steps, never overwriting an unfinished plan, tracker as task target, parallelization) and its `shared/definition-of-done.md` (the project's standing bar, read from the repo rather than restated) |
 | `evals/plugin/` | addy `evals/plugin` (case layout and grader patterns) |
 | `.github/workflows/ci.yml` | addy `.github/workflows/test-plugin-install.yml` (reduced to `npm test` and shellcheck) |

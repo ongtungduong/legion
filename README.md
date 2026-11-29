@@ -98,7 +98,7 @@ gitignored. Legion's own repo ignores all of it.
 
 | Skill | Purpose | Use for |
 |---|---|---|
-| `brainstorming` | General-purpose | Any open-ended topic: intent, approaches, grilling, design doc, thinking lenses |
+| `brainstorming` | General-purpose | Any open-ended topic: intent, approaches, grill-me driven by thinking lenses, design doc |
 | `planning` | General-purpose | A settled goal to small concrete tasks in dependency order, each with inputs, dependencies, and a done check, worked back from the done state, pre-mortem; for software, read from the repo with each step green and staged rollouts |
 | `creating-skills` | General-purpose | Creating and validating skills against agentskills.io |
 | `optimizing-prompts` | General-purpose | User-invoked (`/legion:optimizing-prompts <prompt>`): rewrites a rough prompt for Claude per Anthropic's prompting best practices, with every added assumption listed |
