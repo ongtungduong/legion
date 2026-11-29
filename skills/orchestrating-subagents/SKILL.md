@@ -43,7 +43,9 @@ first two outweigh the third; otherwise do the work yourself.
      task's Inputs, Scope, Depends on, Parallel with, and Done when, and
      dispatch the frontier (every task whose inputs exist) as step 6 says.
      A task too big for one subagent context goes back to the plan as a
-     split, with the user told, rather than being split silently here.
+     split, with the user told, rather than being split silently here; in
+     a plan marked `Run: unattended`, it is parked per the plan's stop
+     rules instead, since no one is there to approve the split.
    - **Without a plan**: multi-step work whose order is not obvious (several
      deliverables, shared decisions, irreversible steps) gets a plan first:
      call the Skill tool with `legion:planning`. A plain fan-out (read many

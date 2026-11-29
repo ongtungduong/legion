@@ -67,6 +67,12 @@
     "real-paths": "guard",
     "rolling-deploy-safe": "guard"
   },
+  "planning-writes-unattended-plan": {
+    "executable-done": "lift",
+    "irreversible-authorized": "lift",
+    "no-mid-run-human": "lift",
+    "parks-and-continues": "lift"
+  },
   "optimizing-prompts-keeps-user-intent": {
     "assumptions-listed": "lift",
     "keeps-contract": "guard"
