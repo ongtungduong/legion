@@ -3,14 +3,14 @@ name: auditing-security
 description: >-
   Hunts security vulnerabilities that cross a real trust boundary in code and
   systems: maps the attack surface and trust boundaries, hunts by a
-  deterministic coverage ledger with isolated subagents, gives every candidate
+  coverage ledger with isolated subagents, gives every candidate
   to a fresh verifier that tries to disprove it, and writes validated
   findings.json plus REPORT.md (severity, source trace, safe reproduction,
   smallest fix). Gives focused guidance on specific code or
   a reported flaw without writing files. Use when asked to security audit
   or pen-test a codebase, find vulnerabilities, review a service, API, CLI, library, daemon, auth
   flow, or LLM agent for security, check if something is exploitable
-  (injection, XSS, SSRF, IDOR, auth bypass, path traversal, deserialization,
+  (SQL injection, XSS, SSRF, IDOR, auth bypass, path traversal, deserialization,
   prompt injection, supply chain, tenant isolation), triage a reported
   vulnerability or scanner finding, rate its severity, or re-run an audit to
   cover gaps, even when the code is pasted inline and the flaw looks obvious.
@@ -41,7 +41,7 @@ If the request could mean either mode, ask one focused question before creating 
 - **`general` role**: broad investigation plus bounded local execution inside the sandbox below.
 - **`(role: ...)`** on a heading or attack class in a reference names which role runs that work.
 
-Set each subagent's tier from the tier table in `legion:finding-skills`:
+Set each subagent's tier from the tier table in `legion:orchestrating-subagents` (call the Skill tool with it before dispatching):
 
 | Work | Role | Tier |
 |---|---|---|

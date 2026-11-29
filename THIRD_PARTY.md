@@ -8,8 +8,6 @@ copied; the table says what came from where.
 
 | Legion file(s) | Adapted from |
 |---|---|
-| `hooks/session-start`, `hooks/hooks.json` | superpowers `hooks/session-start` |
-| `skills/finding-skills` | superpowers `using-superpowers`, addy `using-agent-skills` |
 | `skills/brainstorming` | superpowers `brainstorming`; addy `spec-driven-development` (spec sections, boundaries) |
 | `skills/brainstorming/references/grilling.md` | mattpocock `grilling` |
 | `skills/planning` | superpowers `writing-plans`; addy `planning-and-task-breakdown` (read-only planning, dependency graph, vertical slices, file-count sizing and split rules, checkpoints every few steps, never overwriting an unfinished plan, tracker as task target, parallelization) and its `shared/definition-of-done.md` (the project's standing bar, read from the repo rather than restated) |

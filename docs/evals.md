@@ -15,11 +15,7 @@ stays quiet on it (`debugging-stays-quiet-on-business-process`), every
 contributing cause of an incident gets its own control
 (`debugging-finds-contributing-causes`), and every cause is kept when the user has
 already named one culprit (`debugging-keeps-every-contributing-cause`); a
-skill review catches the defects a quick read misses (`creating-skills-fixes-existing-skill`). `finding-skills` has cases for combining a
-method with a project skill (`finding-skills-combines-method-and-project-skill`, and
-`finding-skills-combines-stdd-with-legacy-skill`, whose lift grader checks that the
-current behavior is pinned through the project's own seams), following the project's choice between two skills
-for one job, and staying quiet on a question and on a trivial edit.
+skill review catches the defects a quick read misses (`creating-skills-fixes-existing-skill`).
 A grader is deterministic (`regex`, `tool_used`) when a pattern can decide it and
 an `llm` judge only when judgment is needed, since a judge costs tokens on every run.
 A judge checks one claim: a rubric that joins a result the baseline reaches
@@ -33,11 +29,10 @@ real result; write `flags: i`. `Write`, `Edit`, and `Bash` are gated: a case's
 `allowed_tools` offers them only when the run also passes `--allow-tools`, and
 without it a `max: 0` grader on them passes by construction. `npm run validate`
 compiles every regex grader and rejects an `llm` grader with no criteria. A case name starts with
-the skill it tests (or `finding-skills-`); `-stays-quiet-` in the name means the skill
+the skill it tests; `-stays-quiet-` in the name means the skill
 must not fire. `npm run validate` checks that structure and that every skill has
 a firing case (a `tool_used` grader on `Skill` whose `input_match` matches
-`legion:<skill>`) and a stays-quiet case (the same grader with `max: 0`; the
-`finding-skills`' must match every skill). Raw results (`evals/results/`) stay out of git.
+`legion:<skill>`) and a stays-quiet case (the same grader with `max: 0`). Raw results (`evals/results/`) stay out of git.
 Full per-run logs were removed from this file and are in git history.
 
 **Summaries.** After a run, `npm run evals:summarize -- evals/results/<file>.json <label>`

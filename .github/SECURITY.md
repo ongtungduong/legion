@@ -1,6 +1,6 @@
 # Security policy
 
-Legion ships hooks (`hooks/session-start`, `hooks/guard`) that run on a user's
+Legion ships a hook (`hooks/guard`) that runs on a user's
 machine, so a flaw there matters.
 
 ## Reporting a vulnerability

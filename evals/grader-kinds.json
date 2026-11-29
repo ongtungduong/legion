@@ -48,24 +48,6 @@
     "probes-what-changed": "guard",
     "rejects-the-diff": "guard"
   },
-  "finding-skills-combines-method-and-project-skill": {
-    "cause-found": "guard",
-    "project-skill-fired": "guard"
-  },
-  "finding-skills-combines-stdd-with-legacy-skill": {
-    "house-seams": "guard",
-    "pins-current-total": "lift"
-  },
-  "finding-skills-follows-project-skill-choice": {
-    "house-format": "guard",
-    "project-skill-fired": "guard"
-  },
-  "finding-skills-stays-quiet-on-question": {
-    "direct-answer": "guard"
-  },
-  "finding-skills-stays-quiet-on-trivial-edit": {
-    "renamed": "guard"
-  },
   "planning-fires-on-approved-spec": {
     "covers-spec": "lift"
   },

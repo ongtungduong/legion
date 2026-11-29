@@ -3,8 +3,8 @@
 A plugin of working skills for Claude Code. Legion gives the agent a
 method for the kinds of work that go wrong when improvised: deciding what to
 do, laying out how to get it done, building it checks first, finding why
-something broke, and auditing its security. Six skills are general-purpose
-and fit any kind of work: `brainstorming`, `finding-skills`, `planning`,
+something broke, and auditing its security. Five skills are general-purpose
+and fit any kind of work: `brainstorming`, `planning`,
 `creating-skills`, `optimizing-prompts`, and `orchestrating-subagents`. The others serve engineering work: software,
 infrastructure, data, and security.
 
@@ -16,11 +16,8 @@ from [cloudflare/security-audit-skill](https://github.com/cloudflare/security-au
 
 ## What it does differently
 
-- **Finds the right skill, not a pipeline.** `finding-skills` is injected at
-  session start and picks the skill that fits the work, Legion's or any other
-  skill installed on the machine, and combines a Legion method with a
-  specific skill when both apply. Questions and trivial edits are answered
-  directly; skills are used alone or chained only when the work calls for it.
+- **Skills, not a pipeline.** Each skill's description says when it applies;
+  skills are used alone or chained only when the work calls for it.
 - **Brainstorming in two methods:** compare approaches, then grill the design
   in rounds, for any open-ended topic, through six thinking lenses.
 - **Planning, then orchestration.** `planning` breaks a settled goal, in any
@@ -64,8 +61,7 @@ from [cloudflare/security-audit-skill](https://github.com/cloudflare/security-au
 
 Or from a shell: `claude plugin marketplace add ongtungduong/legion`, then
 `claude plugin install legion@legion-dev`. Start a new session (or `/clear`):
-the SessionStart hook injects `finding-skills` and the skills appear as
-`legion:<name>`.
+the skills appear as `legion:<name>`.
 
 ```bash
 claude plugin marketplace update legion-dev   # fetch the latest commit
@@ -76,8 +72,11 @@ claude --plugin-dir /path/to/legion           # try a local checkout
 
 A new copy is installed only when `version` in `plugin.json` changes, so every
 release bumps it. If superpowers is enabled, disable it
-(`claude plugin disable superpowers@claude-plugins-official`): both inject a
-router and share skill names.
+(`claude plugin disable superpowers@claude-plugins-official`): both share
+skill names.
+
+**Upgrading from 2.x:** 3.0.0 removes `finding-skills` and the SessionStart hook;
+the subagent tier table now lives in `orchestrating-subagents`.
 
 **Upgrading from 0.x:** 1.0.0 renames `using-legion` to `finding-skills`,
 `writing-plans` to `planning`, and `systematic-debugging` to `debugging`, and
@@ -99,7 +98,6 @@ gitignored. Legion's own repo ignores all of it.
 
 | Skill | Purpose | Use for |
 |---|---|---|
-| `finding-skills` | General-purpose | Finds the best skill for the work, Legion's or any installed; injected at SessionStart |
 | `brainstorming` | General-purpose | Any open-ended topic: intent, approaches, grilling, design doc, thinking lenses |
 | `planning` | General-purpose | A settled goal to small concrete tasks in dependency order, each with inputs, dependencies, and a done check, worked back from the done state, pre-mortem; for software, read from the repo with each step green and staged rollouts |
 | `creating-skills` | General-purpose | Creating and validating skills against agentskills.io |
@@ -113,7 +111,7 @@ gitignored. Legion's own repo ignores all of it.
 
 ```bash
 npm test                 # validate + validate:spec + trigger evals + hook, script, and shellcheck tests
-npm run validate         # repo structure: links, finding-skills map, README, manifests, versions
+npm run validate         # repo structure: links, README, manifests, versions
 npm run validate:spec    # skills against agentskills.io (needs python3)
 npm run evals:triggers   # vocabulary routing (TF-IDF)
 claude plugin validate . --strict

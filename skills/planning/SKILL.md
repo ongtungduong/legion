@@ -10,7 +10,7 @@ description: >-
   software, infrastructure, or data work it reads the commands and paths of
   the repo and keeps every step green and safe to ship. Use when the
   direction is settled and the next step is the order of work: "write the
-  plan", "break this into tasks", "split this into small steps", "sequence
+  plan", "write the implementation plan", "break this into tasks", "split this into small steps", "sequence
   the PRs", "plan the rollout", "plan backward from the deadline", "what is
   the critical path", "so several agents can work in parallel", for a
   feature, a refactor, an event, a launch, a process change, or a hire, even
