@@ -49,4 +49,5 @@ Take an item on only after it has caused a real problem in a working session.
 
 9. A user-invoked setup skill (`GLOSSARY.md` and ADR locations); a `handoff`
    skill.
-10. Windows (`run-hook.cmd`) and other harnesses (Cursor, OpenCode). Verify ask and deny semantics separately before adding a Codex guard.
+10. Windows (`run-hook.cmd`) and other harnesses (Cursor, OpenCode; Antigravity
+    is covered by `npx skills`). Verify ask and deny semantics separately before adding a Codex guard.
