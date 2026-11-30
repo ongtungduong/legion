@@ -4,7 +4,7 @@
 // Rules drawn from:
 //   superpowers  - SKILL.md under 20,000 bytes; no dev material inside skills/
 //   addy         - frontmatter contract; reference links must resolve
-//   mattpocock   - cross-skill calls name the Skill tool with a real skill
+//   mattpocock   - cross-skill calls name a real skill
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -27,6 +27,24 @@ const MAX_DESC = 1024;
 const skills = listSkills();
 const known = new Set(skills);
 
+// Read the block-style policy mapping used in agents/openai.yaml. Only a
+// direct boolean field counts; a string or an interface example has no effect.
+function disablesImplicitInvocation(file) {
+  if (!fs.statSync(file, { throwIfNoEntry: false })?.isFile()) return false;
+  const lines = fs.readFileSync(file, 'utf8').split(/\r?\n/)
+    .map((line) => line.replace(/(?:^|\s+)#.*$/, '').trimEnd()).filter(Boolean);
+  const policy = lines.indexOf('policy:');
+  if (policy < 0 || lines.filter((line) => /^policy:/.test(line)).length !== 1) return false;
+  const fields = [];
+  for (const line of lines.slice(policy + 1)) {
+    if (!line.startsWith(' ')) break;
+    fields.push(line);
+  }
+  const indent = fields[0]?.match(/^ +/)[0];
+  const settings = fields.filter((line) => line.startsWith(`${indent}allow_implicit_invocation:`));
+  return settings.length === 1 && /^allow_implicit_invocation:\s+false$/.test(settings[0].trim());
+}
+
 // --- Per-skill checks -------------------------------------------------------
 for (const name of skills) {
   const skill = readSkill(name);
@@ -47,6 +65,13 @@ for (const name of skills) {
   if (!desc) err(`${where}: description is required`);
   if (desc.length > MAX_DESC) err(`${where}: description is ${desc.length} chars (max ${MAX_DESC})`);
   const userInvoked = fm['disable-model-invocation'] === 'true';
+  const codexPolicy = `${where}/agents/openai.yaml`;
+  const codexUserInvoked = disablesImplicitInvocation(path.join(ROOT, codexPolicy));
+  if (userInvoked && !codexUserInvoked) {
+    err(`${codexPolicy}: a user-invoked skill needs policy.allow_implicit_invocation set to false`);
+  } else if (codexUserInvoked && !userInvoked) {
+    err(`${codexPolicy}: implicit invocation is disabled only on Codex; the skill's invocation policy must match on both hosts`);
+  }
   // agentskills.io: say what the skill does AND when to use it.
   if (!userInvoked && desc && !/\bUse (when|whenever|before|at)\b/.test(desc)) {
     err(`${where}: model-invoked description must state when to use it ("Use when ...")`);
@@ -254,17 +279,37 @@ function readJson(p) {
 }
 const plugin = readJson('.claude-plugin/plugin.json');
 const market = readJson('.claude-plugin/marketplace.json');
+const codexPlugin = readJson('.codex-plugin/plugin.json');
+const codexMarket = readJson('.agents/plugins/marketplace.json');
 const pkg = readJson('package.json');
 const hooksConfig = readJson('hooks/hooks.json');
 const versions = {
-  'plugin.json': plugin?.version,
-  'marketplace.json': market?.plugins?.[0]?.version,
+  '.claude-plugin/plugin.json': plugin?.version,
+  '.claude-plugin/marketplace.json': market?.plugins?.[0]?.version,
   'package.json': pkg?.version,
+  '.codex-plugin/plugin.json': codexPlugin?.version,
 };
 if (new Set(Object.values(versions)).size !== 1) {
   err(`version mismatch: ${Object.entries(versions).map(([k, v]) => `${k}=${v}`).join(', ')}`);
 }
 if (plugin && market && market.plugins?.[0]?.name !== plugin.name) err('marketplace.json plugin name differs from plugin.json');
+if (codexPlugin?.name !== 'legion') err('.codex-plugin/plugin.json: name must be legion');
+if (plugin && codexPlugin && plugin.name !== codexPlugin.name) err('Claude and Codex plugin names must match');
+if (codexPlugin?.skills !== './skills/') err('.codex-plugin/plugin.json: skills must be ./skills/');
+const codexHooks = codexPlugin?.hooks;
+if (!codexHooks || typeof codexHooks !== 'object' || Array.isArray(codexHooks) || Object.keys(codexHooks).length) {
+  err('.codex-plugin/plugin.json: hooks must be an explicit empty object');
+}
+if (codexMarket?.name !== 'legion-codex') err('.agents/plugins/marketplace.json: name must be legion-codex');
+const entries = codexMarket?.plugins;
+if (!Array.isArray(entries) || entries.length !== 1 || entries[0]?.name !== 'legion') {
+  err('.agents/plugins/marketplace.json: expected one plugin named legion');
+} else {
+  const source = entries[0].source;
+  if (source?.source !== 'local' || source.path !== './') {
+    err('.agents/plugins/marketplace.json: source must point to the local repository root (./)');
+  }
+}
 // Every hook script hooks.json runs must exist and be executable.
 const registrations = commandHooks(hooksConfig);
 const hookFiles = new Set(registrations.map(({ file }) => file));
@@ -292,7 +337,7 @@ for (const name of hookFiles) {
 // (with a note) when git, tags, or the tag's history are not available locally;
 // in CI (CI set) that is an error, because CI checks out full history and tags
 // and a skip there would let an unbumped change through unnoticed.
-const SHIPPED = ['skills', 'hooks', '.claude-plugin'];
+const SHIPPED = ['skills', 'hooks', '.claude-plugin', '.codex-plugin', '.agents/plugins/marketplace.json'];
 const parseVer = (v) => (/^\d+\.\d+\.\d+$/.test(v ?? '') ? v.split('.').map(Number) : null);
 const cmpVer = (a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2];
 const git = (...args) => {
@@ -319,7 +364,7 @@ else {
     else {
       const files = [...changed.split('\n'), ...untracked.split('\n')].filter(Boolean);
       if (files.length && cmpVer(current, parseVer(tag.slice(1))) <= 0) {
-        err(`${files.length} file(s) under ${SHIPPED.join(', ')} changed since ${tag} (e.g. ${files[0]}) but package.json is still ${pkg.version}; bump the version above ${tag.slice(1)} in package.json, plugin.json, and marketplace.json`);
+        err(`${files.length} file(s) under ${SHIPPED.join(', ')} changed since ${tag} (e.g. ${files[0]}) but package.json is still ${pkg.version}; bump the version above ${tag.slice(1)} in ${Object.keys(versions).join(', ')}`);
       }
     }
   }

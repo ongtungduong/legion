@@ -3,9 +3,9 @@
 Read this when a change handles permissions, file paths it deletes or writes,
 outbound requests, secrets, dependencies, rate limits, or model output. It
 lists the misuse criteria and checks that usual practice misses; the basics
-(parameterized queries, output encoding, password hashing) are assumed. To
-find vulnerabilities in existing work rather than change it, call the Skill
-tool with `legion:auditing-security`.
+(parameterized queries, output encoding, password hashing) are assumed. For
+a defensive review of existing work, load `legion:auditing-security` using
+the host instructions in the coding skill.
 
 ## Contents
 

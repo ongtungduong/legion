@@ -109,3 +109,25 @@ are synthetic, brainstorming and planning cases are single-turn, and 3 to 5 runs
 large effects. A path target also runs a no-plugin arm, and that arm removes the
 whole plugin, so a positive delta does not show that one quoted line is the cause;
 confirm a cut by ablation first.
+
+
+## Native Codex verification
+
+Use a disposable Codex profile and a fixture directory outside the Legion
+checkout. Register the checkout as a marketplace, install
+`legion@legion-codex`, and start a fresh session. Check the source paths for
+all eight installed skills and the registered hooks. An imported copy with
+the same skill names can mask a packaging error.
+
+Run one task per skill on the installed version. For a cross-skill handoff,
+capture the approval turn, the subsequent read of the installed planning
+instructions, and the resulting plan. For explicit-only invocation, exercise
+an explicit request, an override of the target host, and an ordinary editing
+request. For delegation, check the actual child context and independent
+verification. Record the host and plugin versions, model, observed result and
+any interrupted runs. Run Claude regressions separately on shared behavior.
+
+For migration, use a second profile with an imported copy and an unrelated
+import. Verify both after disabling the old Legion entry, after restart,
+and after rolling back. Removing a marketplace and uninstalling its
+plugin are separate operations.

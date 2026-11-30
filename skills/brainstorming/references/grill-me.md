@@ -27,9 +27,10 @@ silently.
 
 1. **Collect facts yourself.** Finding facts is your job; the decisions are
    the user's. Never ask what you can look up (White-hat questions are
-   lookups). Dispatch a fresh, read-only `general-purpose` subagent on tier
-   `cheap` for slow lookups and do not block on it: only the questions
-   downstream of a running lookup wait; ask the rest now.
+   lookups). When delegation is available, dispatch a fresh, read-only
+   subagent on tier `cheap` for slow lookups (`general-purpose` on Claude
+   Code, history inheritance off on Codex). Ask independent questions
+   while it works. If working alone, do the lookup yourself.
 2. **Build the tree by running the lenses** (table above) over the plan, then
    over each node you add. Record the lens that raised each node; it frames
    the question.
@@ -41,12 +42,11 @@ silently.
    what it trades off (Yellow and Black), plus any option Green turned up. A
    decision you cannot name options for is not ready: look up what is
    missing, or split it.
-5. **Ask the round as one selection call**, in the format below. In Claude
-   Code that is `AskUserQuestion`, which takes up to 4 questions per call and
-   adds an "Other" choice for a free-text answer; ask the highest-leverage
-   ones and carry the rest, or fewer if the user's rules cap questions per
-   message. Before the call, state in one line any decisions you defaulted,
-   so the user can reject them.
+5. **Ask the round as one selection call**, in the format below. Use the
+   active host's selection tool when available (`AskUserQuestion` on Claude
+   Code). Fit the highest-leverage decisions within the tool's question and
+   option limits and carry the rest. Before the call, state in one line any
+   decisions you defaulted, so the user can reject them.
 6. **Read the picks, then recompute the frontier.** Run the lenses over each
    settled answer: a pick often raises a systems or second-order child. An
    "Other" answer is a new fact: re-check the decisions it touches. A
@@ -93,7 +93,8 @@ language of this skill:
   "(Recommended)"; its description gives the reason and "Wrong if: <the fact
   that would flip it>". Every other option's description says what it trades
   off. A yes/no decision is two options. Do not add your own "Other".
-- **multiSelect**: only when the options are not mutually exclusive.
+- **multiSelect**: use it for independent picks if the tool supports it,
+  otherwise ask for those picks as lettered text.
 
 Without a selection tool (another harness, a non-interactive run, or the call
 fails), write the round as text the user can answer in a few characters

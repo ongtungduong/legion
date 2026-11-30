@@ -40,7 +40,11 @@ only when you cannot tell what the skill is for.
 
 Before writing or changing a skill's instructions, run 2-3 realistic task prompts without the skill (or without the change) and record what the agent gets wrong. Those observed failures are the skill's spec: write only what fixes them; if there are none, the skill adds no value. Add one near-miss prompt that shares the skill's vocabulary but belongs elsewhere, where the skill must stay quiet.
 
-In a Claude Code plugin repo, each prompt is a `claude plugin eval` case folder (`prompt.md` + `graders/`) and the without-plugin arm (or a run before the change) is the baseline; elsewhere, use a fresh subagent that cannot see the draft. Read [references/measuring.md](references/measuring.md) when setting up the cases, graders, or comparison.
+Test in the host the skill will run on. For Codex, compare fresh Codex
+sessions and trace which installed skill file loads. For Claude Code
+plugins, use the two arms of `claude plugin eval`. Read
+[references/measuring.md](references/measuring.md) when setting up the
+cases, graders, or comparison.
 
 ### 3. Design the structure
 
@@ -109,7 +113,11 @@ Then re-run the step 2 prompts with the skill and compare against the baseline. 
 - A description in a plain YAML scalar breaks on any `: ` inside it ("Use when: ..."); the folded `>-` block does not.
 - Nothing under a shipped skill folder may be skill-development material (test scenarios, creation logs, eval prompts): agents read those folders during real work and follow what they find. Keep it outside, e.g. in `evals/`.
 - Plugin skills are namespaced (`<plugin>:<skill>`): a cross-skill reference by bare name can miss or hit another plugin's skill. A link into another skill's folder breaks when skills install separately.
-- A skill only the human should start needs `disable-model-invocation: true` (a Claude Code extension; the spec validator's unknown-field warning is expected) and a one-line human-facing description.
+- For a skill only the human should start, use a one-line human-facing
+  description. On Claude Code, set `disable-model-invocation: true` in
+  frontmatter (the spec validator's unknown-field warning is expected).
+  On Codex, set `policy.allow_implicit_invocation: false` in the skill's
+  `agents/openai.yaml` and test both an explicit request and a near miss.
 
 ## Output checklist
 

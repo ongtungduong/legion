@@ -3,6 +3,15 @@
 The deliberate decisions behind the current design, with their reasons, so nobody
 "fixes" them by accident. History is in `CHANGELOG.md` and git.
 
+## Plugin hosts
+
+The Codex and Claude manifests load the same eight skill directories. The
+Codex marketplace points at the repository root and the native manifest
+selects `./skills/` with an empty hook configuration. Each host resolves
+qualified skill names using its installed plugin. A fresh session can start
+any available skill directly. The prompt optimizer requires explicit invocation
+on both hosts. Its default prompt target follows the host.
+
 ## Foundations
 
 0. **A floor, not a ceiling.** The harness adds what a strong agent lacks: a

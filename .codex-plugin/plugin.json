@@ -1,0 +1,16 @@
+{
+  "name": "legion",
+  "version": "4.1.0",
+  "description": "Eight shared skills for planning, engineering and independent review.",
+  "author": {
+    "name": "Ông Tùng Dương"
+  },
+  "license": "MIT",
+  "skills": "./skills/",
+  "hooks": {},
+  "interface": {
+    "displayName": "Legion",
+    "shortDescription": "Brainstorm, plan and carry out work with eight skills",
+    "category": "Developer Tools"
+  }
+}

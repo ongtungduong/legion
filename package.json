@@ -1,8 +1,8 @@
 {
   "name": "legion",
-  "version": "4.0.2",
+  "version": "4.1.0",
   "private": true,
-  "description": "Legion: general-purpose and engineering skills plugin for Claude Code",
+  "description": "Legion: general-purpose and engineering skills plugin for Claude Code and Codex",
   "type": "module",
   "license": "MIT",
   "scripts": {

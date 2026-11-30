@@ -84,8 +84,9 @@ your reply. When a lens needs depth, or the first hypotheses all fail, read
    current data plus an **evidence timeline** of what changed around when it
    started. When only a person can trigger the failure, the loop is a
    numbered checklist of steps for the user plus the observations to report,
-   asked as a selection (`AskUserQuestion` in Claude Code) or as text; reuse
-   the same checklist to verify the fix.
+   requested through the host's selection tool when available
+   (`AskUserQuestion` on Claude Code), or in text. Reuse the same
+   checklist to verify the fix.
    Tighten it: faster (narrow scope), sharper (assert the user's exact symptom,
    not "it did not crash"), deterministic (pin what varies: time, randomness,
    environment, ordering).

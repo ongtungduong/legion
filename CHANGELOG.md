@@ -1,5 +1,15 @@
 # Changelog
 
+## 4.1.0 - 2026-11-30
+
+- Add native Codex marketplace installation and shared skill workflows. Prompt optimization follows the caller’s host by default. The guard runs on Claude Code.
+
+## 4.0.3 - 2026-11-30
+
+- The Claude Code marketplace is renamed from `legion-dev` to `legion-claude`,
+  beside `legion-codex` for Codex. Reinstall with
+  `claude plugin install legion@legion-claude` after re-adding the marketplace.
+
 ## 4.0.2 - 2026-11-30
 
 - The guard allows scoped dependency globs and quoted search examples, skips

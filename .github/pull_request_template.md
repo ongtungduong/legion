@@ -6,7 +6,7 @@
 
 - [ ] `npm test` passes
 - [ ] `claude plugin validate . --strict` passes
-- [ ] `CHANGELOG.md` has an entry for the new version (bumped if `skills/`, `hooks/`, or `.claude-plugin/` changed)
+- [ ] `CHANGELOG.md` has an entry for the new version (bumped if skills, hooks, or either host’s manifest or marketplace changed)
 
 If this adds or renames a skill:
 

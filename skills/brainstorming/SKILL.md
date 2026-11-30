@@ -116,15 +116,19 @@ depth, read [references/lenses.md](references/lenses.md) for its procedure.
    if the user wants it on record.
 10. **Builder check (projects only).** Re-read the doc as the person who must
     plan and carry out the work from it, or dispatch a fresh, read-only
-    `general-purpose` subagent on tier `standard` to do it. Answer what the
+    subagent on tier `standard` when delegation is available. For delegated
+    work here, use `general-purpose` on Claude Code or disable history
+    inheritance on Codex. Answer what the
     conversation already settled, and settle minor gaps yourself, marked as
     your calls. A real decision found here is one the grill missed: put it to
     the user as one more grill-me round, update the doc, and re-check, until
     the builder has nothing left to ask.
-11. **Get approval, then** offer the next step. When the work has several
-    steps, offer to call the Skill tool with `legion:planning`, which breaks
-    it into small tasks in dependency order. When it is a single action, do
-    it or hand it back as the user prefers.
+11. **Get approval, then** offer the next step. For multi-step work, offer
+    to turn the approved design into a plan. When the user accepts, load
+    `legion:planning` with the design as input. On Claude Code, call the
+    Skill tool with `legion:planning`. On Codex, read its installed
+    `SKILL.md` at the location the session lists and follow it. For a single
+    action, do it or hand it back as the user prefers.
 
 | Size | Design doc | Approaches | Grill-me |
 |---|---|---|---|

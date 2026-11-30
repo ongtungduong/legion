@@ -9,10 +9,11 @@ instruction is kept only if the re-run shows it fixed that failure.
 
 1. [The loop](#the-loop)
 2. [Choosing prompts](#choosing-prompts)
-3. [In a Claude Code plugin repo](#in-a-claude-code-plugin-repo)
-4. [Anywhere else](#anywhere-else)
-5. [Reading the result](#reading-the-result)
-6. [When the model changes](#when-the-model-changes)
+3. [On Codex](#on-codex)
+4. [On Claude Code](#on-claude-code)
+5. [Anywhere else](#anywhere-else)
+6. [Reading the result](#reading-the-result)
+7. [When the model changes](#when-the-model-changes)
 
 ## The loop
 
@@ -37,7 +38,16 @@ instruction is kept only if the re-run shows it fixed that failure.
 - For a discipline skill (one that must hold a rule), one pressure prompt
   where the user pushes to skip the rule.
 
-## In a Claude Code plugin repo
+## On Codex
+
+Run each prompt in a fresh Codex session outside the skill's source tree.
+Use a disposable profile without the skill for a new skill's baseline, or
+the previously installed version for an edit. Install the candidate in the
+test profile and repeat with the same model, effort and inputs. Record the
+CLI version, model, installed skill path, whether its instructions loaded,
+and the outcome. A duplicate imported copy can mask a broken installation.
+
+## On Claude Code
 
 Each prompt is a case folder for `claude plugin eval`, for example
 `evals/plugin/<skill>-<behavior>/`:
