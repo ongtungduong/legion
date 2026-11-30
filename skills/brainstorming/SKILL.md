@@ -116,7 +116,9 @@ depth, read [references/lenses.md](references/lenses.md) for its procedure.
    if the user wants it on record.
 10. **Builder check (projects only).** Re-read the doc as the person who must
     plan and carry out the work from it, or dispatch a fresh, read-only
-    subagent on tier `standard` when delegation is available. Answer what the
+    subagent on tier `standard` when delegation is available. For delegated
+    work here, use `general-purpose` on Claude Code or disable history
+    inheritance on Codex. Answer what the
     conversation already settled, and settle minor gaps yourself, marked as
     your calls. A real decision found here is one the grill missed: put it to
     the user as one more grill-me round, update the doc, and re-check, until

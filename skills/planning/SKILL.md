@@ -203,8 +203,8 @@ needs the cause.
 9. **Hand off.** Link the plan and ask the user to review it. Ask the
    decisions only the user can make in one selection call, within the host's
    limit (`AskUserQuestion` on Claude Code). Carry any overflow to the next
-   round. Include the low-value tail and
-   each `Not doing` item (defer or keep), the pre-mortem questions, open
+   round. Include the low-value tail and each `Not doing` item (defer or
+   keep), the pre-mortem questions, open
    facts from step 2, and the approval itself (approve, or change
    something). Each question stands alone, since the dialog may hide the
    plan text, and is written in the language of the conversation; put your recommendation first, labeled "(Recommended)", with
@@ -220,8 +220,9 @@ needs the cause.
    its pieces and decides for each whether it runs inline or on a subagent,
    on which tier, and in which parallel group; for a task that builds or
    changes behavior in software, offer `legion:coding` for that
-   task and load it on acceptance. When a checkpoint later hits a replan trigger, update the plan
-   deliberately: what changed, what moves, and the user's agreement.
+   task and load it on acceptance. When a checkpoint later hits a replan
+   trigger, update the plan deliberately: what changed, what moves, and the
+   user's agreement.
 
 ## Gotchas
 

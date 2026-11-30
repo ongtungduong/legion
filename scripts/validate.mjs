@@ -66,8 +66,11 @@ for (const name of skills) {
   if (desc.length > MAX_DESC) err(`${where}: description is ${desc.length} chars (max ${MAX_DESC})`);
   const userInvoked = fm['disable-model-invocation'] === 'true';
   const codexPolicy = `${where}/agents/openai.yaml`;
-  if (userInvoked && !disablesImplicitInvocation(path.join(ROOT, codexPolicy))) {
+  const codexUserInvoked = disablesImplicitInvocation(path.join(ROOT, codexPolicy));
+  if (userInvoked && !codexUserInvoked) {
     err(`${codexPolicy}: a user-invoked skill needs policy.allow_implicit_invocation set to false`);
+  } else if (codexUserInvoked && !userInvoked) {
+    err(`${codexPolicy}: implicit invocation is disabled only on Codex; the skill's invocation policy must match on both hosts`);
   }
   // agentskills.io: say what the skill does AND when to use it.
   if (!userInvoked && desc && !/\bUse (when|whenever|before|at)\b/.test(desc)) {
@@ -281,8 +284,8 @@ const codexMarket = readJson('.agents/plugins/marketplace.json');
 const pkg = readJson('package.json');
 const hooksConfig = readJson('hooks/hooks.json');
 const versions = {
-  'plugin.json': plugin?.version,
-  'marketplace.json': market?.plugins?.[0]?.version,
+  '.claude-plugin/plugin.json': plugin?.version,
+  '.claude-plugin/marketplace.json': market?.plugins?.[0]?.version,
   'package.json': pkg?.version,
   '.codex-plugin/plugin.json': codexPlugin?.version,
 };
@@ -291,6 +294,7 @@ if (new Set(Object.values(versions)).size !== 1) {
 }
 if (plugin && market && market.plugins?.[0]?.name !== plugin.name) err('marketplace.json plugin name differs from plugin.json');
 if (codexPlugin?.name !== 'legion') err('.codex-plugin/plugin.json: name must be legion');
+if (plugin && codexPlugin && plugin.name !== codexPlugin.name) err('Claude and Codex plugin names must match');
 if (codexPlugin?.skills !== './skills/') err('.codex-plugin/plugin.json: skills must be ./skills/');
 const codexHooks = codexPlugin?.hooks;
 if (!codexHooks || typeof codexHooks !== 'object' || Array.isArray(codexHooks) || Object.keys(codexHooks).length) {

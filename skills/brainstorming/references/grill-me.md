@@ -28,7 +28,8 @@ silently.
 1. **Collect facts yourself.** Finding facts is your job; the decisions are
    the user's. Never ask what you can look up (White-hat questions are
    lookups). When delegation is available, dispatch a fresh, read-only
-   subagent on tier `cheap` for slow lookups. Ask independent questions
+   subagent on tier `cheap` for slow lookups (`general-purpose` on Claude
+   Code, history inheritance off on Codex). Ask independent questions
    while it works. If working alone, do the lookup yourself.
 2. **Build the tree by running the lenses** (table above) over the plan, then
    over each node you add. Record the lens that raised each node; it frames

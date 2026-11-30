@@ -5,7 +5,9 @@ Rules for anyone, human or agent, changing this repo.
 ## Layout
 
 ```
-.claude-plugin/   plugin.json + marketplace.json (versions must match package.json)
+.claude-plugin/   Claude plugin and marketplace manifests
+.codex-plugin/    Codex plugin manifest (both hosts use the package.json version)
+.agents/plugins/  native Codex marketplace
 hooks/            hooks.json, guard (PreToolUse)
 skills/<name>/    SKILL.md (+ references/, assets/, scripts/) - shipped to users
 evals/triggers/   lexical trigger cases, one JSON per skill
@@ -45,7 +47,7 @@ Legion conventions on top of the spec:
   artifacts (tests, builds, deploys, queries) but no single language or stack
   as its default.
 - Everything is in English: skill content and docs for humans (`README.md`, `docs/`).
-- Cross-skill instructions say "Call the Skill tool with `legion:<name>`".
+- Cross-skill instructions use the qualified `legion:<name>`. On Claude Code, call the Skill tool. On Codex, read the installed skill from its session-listed location and follow it.
 - Subagents start with a fresh context and an explicitly named tier
   (`cheap`, `standard`, `session`, `top`, defined in `skills/orchestrating-subagents/SKILL.md`),
   never a model alias: a pinned alias caps later sessions at today's best model.
@@ -58,7 +60,8 @@ Legion conventions on top of the spec:
 - `SKILL.md` stays under 20,000 bytes: after compaction Claude Code re-attaches
   only that much of an invoked skill.
 - A user-invoked skill (only the human can start it) adds
-  `disable-model-invocation: true` (Claude Code extension) and gets a one-line
+  `disable-model-invocation: true` on Claude Code and sets
+  `policy.allow_implicit_invocation: false` in its Codex `agents/openai.yaml`. It gets a one-line
   human-facing description.
 
 ## Adding or renaming a skill

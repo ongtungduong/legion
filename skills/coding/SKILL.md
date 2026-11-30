@@ -43,8 +43,8 @@ tool with its qualified name. On Codex, read and follow its installed
 - Direction not settled (what to build and why is open): load
   `legion:brainstorming`. Its approved design doc is the spec's source.
 - Several tasks and no plan: offer `legion:planning` and load it on
-  acceptance, then build one plan
-  task at a time here. The task's Done line, Scope, and the plan's Global
+  acceptance, then build one plan task at a time here. The task's Done
+  line, Scope, and the plan's Global
   constraints are the spec's source; an approved task needs no new approval
   unless a "my call" changes what gets built.
 - Something behaves wrongly and the cause is unknown: load
@@ -149,9 +149,10 @@ you cannot write the spec file: put it in the reply and end the turn.
   then the code. A new idea goes to Deferred, not into this change.
 - For a feature-sized change where independent checks matter, a check
   written by someone who has not seen the implementation tests the spec,
-  not the code: dispatch a fresh subagent on tier
-  `session` with only the spec, the next slice's criterion, and the paths to
-  the existing checks; run its checks red, then build. Continue the same
+  not the code: dispatch a fresh subagent on tier `session`
+  (`general-purpose` on Claude Code, history inheritance off on Codex).
+  Give it only the spec, the next slice's criterion, and existing check
+  paths. Run its checks red, then build. Continue the same
   subagent for later slices. If delegation is unavailable, run the
   spec-derived checks inline and report any outstanding independent review.
 

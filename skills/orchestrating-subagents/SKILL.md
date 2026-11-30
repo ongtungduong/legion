@@ -107,7 +107,8 @@ first two outweigh the third; otherwise do the work yourself.
 
 5. **Write each brief** from [assets/brief-template.md](assets/brief-template.md)
    when you dispatch a piece. Start a fresh child with history inheritance
-   off (on Codex, `fork_turns: "none"` when exposed). The brief carries:
+   off (on Codex, `fork_turns: "none"` when exposed). If the host cannot
+   start a fresh context, use the fallback in step 1. The brief carries:
    - one line on the goal and where this piece fits;
    - the scope: what it may read and change, and what it must leave alone
      ("read-only" when it is);
@@ -128,8 +129,7 @@ first two outweigh the third; otherwise do the work yourself.
    and no instruction to start subagents of its own.
 
 6. **Dispatch.** Start independent pieces concurrently within the host's
-   capacity. A
-   dependent piece waits for its input and receives it as a pointer. Two
+   capacity. A dependent piece waits for its input and receives it as a pointer. Two
    writers never share files: give each its own worktree or a disjoint set
    of files, and merge in one place. On Claude Code the Agent tool offers
    `isolation: "worktree"`. Do other ready work while waiting for results.

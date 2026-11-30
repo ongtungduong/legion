@@ -1,6 +1,6 @@
 # Legion
 
-A plugin of working skills for Claude Code. Legion gives the agent a
+A plugin of working skills for Codex and Claude Code. Legion gives the agent a
 method for the kinds of work that go wrong when improvised: deciding what to
 do, laying out how to get it done, building it checks first, finding why
 something broke, and auditing its security. Five skills are general-purpose
@@ -47,7 +47,7 @@ from [cloudflare/security-audit-skill](https://github.com/cloudflare/security-au
 - **A floor, not a ceiling.** Subagent dispatches name a tier (`cheap`,
   `standard`, `session`, `top`) that never resolves below your session's model
   for work you rely on; every hard rule states its reason.
-- **A guard hook** asks before a tool touches `.env`, keys, or certificates or
+- **A Claude Code guard hook** asks before a tool touches `.env`, keys, or certificates or
   scans `dist` or `build` broadly, and blocks whole-folder scans of
   `node_modules`. A convenience, not a security boundary; start Claude Code with
   `LEGION_GUARD=off` to disable it.
@@ -56,6 +56,48 @@ from [cloudflare/security-audit-skill](https://github.com/cloudflare/security-au
   [docs/evals.md](docs/evals.md).
 
 ## Installation
+
+### Codex CLI
+
+Add the Legion marketplace and install the native plugin. Start a fresh Codex session.
+
+```bash
+codex plugin marketplace add ongtungduong/legion
+codex plugin add legion@legion-codex
+codex plugin list --marketplace legion-codex --json
+```
+
+The installed entry should show `legion@legion-codex` enabled. Invoke a skill with
+`$legion:brainstorming`. To try a local checkout, pass its absolute path to
+the marketplace add command. No Claude installation or import is required.
+
+```bash
+codex plugin marketplace upgrade legion-codex   # refresh the Git marketplace
+codex plugin add legion@legion-codex            # install the refreshed version
+codex plugin remove legion@legion-codex         # uninstall the native plugin
+```
+
+Start a fresh session after changing the installed version. The guard hook and
+full audit pipeline are specific to Claude Code. On Codex, the audit skill
+reviews source evidence, proposes fixes and flags findings awaiting verification.
+
+#### Switching from a Claude import
+
+Install the native plugin first. In your Codex config, find the existing
+entry for the imported Legion copy and set its `enabled` value to `false`.
+For example, an older install uses this entry:
+
+```toml
+[plugins."legion@legion-dev"]
+enabled = false
+```
+
+Use the marketplace ID of your imported copy if it differs. Restart Codex
+and check `codex plugin list --json`: the native entry should be enabled
+and the imported one disabled. Other imports can stay enabled. To revert,
+remove the native plugin and re-enable the imported entry.
+
+### Claude Code
 
 ```
 /plugin marketplace add ongtungduong/legion
@@ -105,8 +147,8 @@ gitignored. Legion's own repo ignores all of it.
 | `brainstorming` | General-purpose | Any open-ended topic: intent, approaches, grill-me driven by thinking lenses, design doc |
 | `planning` | General-purpose | A settled goal to small concrete tasks in dependency order, each with inputs, dependencies, and a done check, worked back from the done state, pre-mortem; for software, read from the repo with each step green and staged rollouts |
 | `creating-skills` | General-purpose | Creating and validating skills against agentskills.io |
-| `optimizing-prompts` | General-purpose | User-invoked (`/legion:optimizing-prompts <prompt>`): rewrites a rough prompt for Claude per Anthropic's prompting best practices, with every added assumption listed |
-| `orchestrating-subagents` | General-purpose | How tasks run, the tasks of a plan or a fan-out: a tier and effort per piece by the cost of a wrong answer, self-contained briefs, parallel dispatch, verified results, escalation; multi-model setups from Anthropic's model-selection guidance |
+| `optimizing-prompts` | General-purpose | User-invoked (`/legion:optimizing-prompts <prompt>`): rewrites a rough prompt for the calling host or an explicitly named target, with every added assumption listed |
+| `orchestrating-subagents` | General-purpose | How tasks run, the tasks of a plan or a fan-out: a tier and effort per piece by the cost of a wrong answer, self-contained briefs, parallel dispatch, verified results, escalation; multi-model setups using the active host’s available models |
 | `coding` | Engineering | Writing and changing code spec-first and test-first: criteria (new, unchanged, my calls) as checks, deltas against living specs, red before green in slices, coding standards, spec folded on ship |
 | `debugging` | Engineering | Root cause of a problem in software, infrastructure, or data, with a control against recurrence |
 | `auditing-security` | Engineering | Security guidance, or a full audit: coverage ledger, isolated hunters, independent verifiers, validated findings and reports |
