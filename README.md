@@ -28,9 +28,12 @@ from [cloudflare/security-audit-skill](https://github.com/cloudflare/security-au
   with staged rollouts. `orchestrating-subagents` then decides how those
   tasks run: inline or on subagents, on which tier and effort, in which
   parallel group, with every result verified.
-- **STDD** (Specification & Test-Driven Development) writes what must stay
-  true next to what changes, makes each line a check, and shows the new checks
-  failing before the change.
+- **Coding, spec-first and test-first.** `coding` writes what must stay true
+  next to what changes as numbered criteria (a delta against the living spec
+  when one exists), makes each line a check, shows the new checks failing
+  before the change, builds one slice at a time, refactors to coding
+  standards that cut speculative layers, and folds the delta into the living
+  spec when it ships.
 - **Debugging starts from a loop that shows the failure** (a reproduction, or
   an evidence timeline for a system you cannot re-run) before any hypothesis,
   and ends with a control against recurrence.
@@ -89,7 +92,8 @@ removes `executing-plans`, `code-review`, and `principles`. See
 |---|---|
 | Design doc | `.legion/specs/YYYY-MM-DD-<topic>-design.md` |
 | Plan | `.legion/plans/YYYY-MM-DD-<topic>.md` |
-| Spec | `.legion/specs/YYYY-MM-DD-<topic>-spec.md` |
+| Spec (one change) | `.legion/specs/YYYY-MM-DD-<topic>-spec.md` |
+| Living spec (one capability, as built) | `.legion/specs/<capability>/spec.md` |
 
 In your repo `specs/` and `plans/` are committed and the rest of `.legion/` is
 gitignored. Legion's own repo ignores all of it.
@@ -103,7 +107,7 @@ gitignored. Legion's own repo ignores all of it.
 | `creating-skills` | General-purpose | Creating and validating skills against agentskills.io |
 | `optimizing-prompts` | General-purpose | User-invoked (`/legion:optimizing-prompts <prompt>`): rewrites a rough prompt for Claude per Anthropic's prompting best practices, with every added assumption listed |
 | `orchestrating-subagents` | General-purpose | How tasks run, the tasks of a plan or a fan-out: a tier and effort per piece by the cost of a wrong answer, self-contained briefs, parallel dispatch, verified results, escalation; multi-model setups from Anthropic's model-selection guidance |
-| `implementing-stdd` | Engineering | Building to a spec: criteria (new, unchanged, my calls) as checks, red before green, spec kept current |
+| `coding` | Engineering | Writing and changing code spec-first and test-first: criteria (new, unchanged, my calls) as checks, deltas against living specs, red before green in slices, coding standards, spec folded on ship |
 | `debugging` | Engineering | Root cause of a problem in software, infrastructure, or data, with a control against recurrence |
 | `auditing-security` | Engineering | Security guidance, or a full audit: coverage ledger, isolated hunters, independent verifiers, validated findings and reports |
 
