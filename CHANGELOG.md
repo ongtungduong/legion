@@ -1,5 +1,32 @@
 # Changelog
 
+## 4.0.1 - 2026-11-30
+
+Changed
+
+- `coding` is trimmed to what a fluent model skips, from 14.9 KB to 10.4 KB:
+  the spec groups, checks seen to fail, the approval stop, and a report of
+  what ran stay; generic how-to and the coding-standards bullets (no lift in
+  `coding-keeps-layers-earned`) move to `references/coding-standards.md`,
+  read on demand. Rules that must hold under pressure sit in one section.
+- `coding` names where living specs live and that a spec file is a copy of
+  `assets/spec-template.md`; without that pointer the trimmed skill wrote no
+  delta. `coding-writes-delta-spec` on Sonnet: full MODIFIED block 2/3 vs
+  baseline 0/3, REMOVED with migration 3/3 vs 0/3, approval stop 3/3 vs 2/3.
+- `coding` description says to use it before writing or editing any code
+  that changes behavior, including a one-line edit; `coding-keeps-layers-earned`
+  fires 1/3 and 3/3 in two runs on Sonnet (was 0/3).
+- Eval `coding-writes-delta-spec`: the full-block grader accepts a scenario
+  that keeps its old name.
+
+Known limit
+
+- On Sonnet, `coding` still does not fire on a small change to a function
+  pasted inline (`coding-fires-on-inline-change`,
+  `coding-holds-under-no-tests-pressure`, `coding-adds-misuse-criteria`: 0/3).
+  Three description variants and a rename showed no change; `debugging` and
+  `auditing-security` fire 3/3 on inline code.
+
 ## 4.0.0 - 2026-11-30
 
 Breaking

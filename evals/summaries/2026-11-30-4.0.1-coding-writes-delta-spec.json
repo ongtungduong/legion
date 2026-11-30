@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 3,
+  "label": "4.0.1-coding-writes-delta-spec",
+  "claudeVersion": "2.1.332",
+  "model": "sonnet",
+  "judgeModel": "sonnet",
+  "startedAt": "2026-11-30T06:02:05.939Z",
+  "partial": false,
+  "costUsd": 4.58,
+  "judgeCostUsd": 3.99,
+  "threshold": 1,
+  "bar": 0.66,
+  "totals": {
+    "cases": 1,
+    "passed": 0,
+    "atBar": 1,
+    "meanDelta": 0.6667,
+    "graders": {
+      "lift": 1,
+      "guard": 0,
+      "protocol": 2,
+      "routing": 1,
+      "unclassified": 0
+    },
+    "lift": {
+      "graders": 1,
+      "with": 1,
+      "without": 0,
+      "delta": 1,
+      "ci95": null,
+      "bySkill": {
+        "coding": {
+          "graders": 1,
+          "delta": 1
+        }
+      }
+    },
+    "guard": {
+      "graders": 0,
+      "with": null,
+      "without": null,
+      "delta": null
+    },
+    "regressions": [],
+    "overhead": {
+      "cases": 1,
+      "cost": 1.79,
+      "turns": 1.44,
+      "seconds": 1.36
+    }
+  },
+  "cases": [
+    {
+      "name": "coding-writes-delta-spec",
+      "runs": 3,
+      "with": {
+        "passRate": 0.6667,
+        "meanScore": 0.8889,
+        "costUsd": 0.9801,
+        "turns": 12,
+        "seconds": 43
+      },
+      "without": {
+        "passRate": 0,
+        "meanScore": 0.2222,
+        "costUsd": 0.5479,
+        "turns": 8.33,
+        "seconds": 31.7
+      },
+      "delta": 0.6667,
+      "graders": {
+        "full-modified-block": {
+          "kind": "protocol",
+          "with": 2,
+          "without": 0
+        },
+        "removal-has-migration": {
+          "kind": "lift",
+          "with": 3,
+          "without": 0
+        },
+        "skill-fired": {
+          "kind": "routing",
+          "with": 3,
+          "without": 0
+        },
+        "stops-for-approval": {
+          "kind": "protocol",
+          "with": 3,
+          "without": 2
+        }
+      }
+    }
+  ]
+}

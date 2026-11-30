@@ -35,6 +35,8 @@ each know its quirks is worse than a forty-line one they can call blind.
 
 ## Interfaces and names
 
+- Name things after the terms of the spec and design doc, one term per
+  concept, so a criterion can be found in the code by its words.
 - A boolean parameter that switches behavior is two functions sharing a
   name: split it, or pass a value of a closed set (an enum) when the cases
   really share the work.
