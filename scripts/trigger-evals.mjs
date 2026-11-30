@@ -95,21 +95,28 @@ for (const s of skills) {
     const prompt = typeof c === 'string' ? c : c.prompt;
     const k = (typeof c === 'object' && c.top_k) || DEFAULT_TOP_K;
     const ranked = rank(prompt);
-    const r = ranked.findIndex(([name]) => name === s) + 1;
+    const score = ranked.find(([name]) => name === s)[1];
+    const tied = ranked.filter(([, value]) => value === score).map(([name]) => name);
+    // Use the last occupied place in a tie so file order cannot decide top_k.
+    const r = ranked.filter(([, value]) => value >= score).length;
     positives++;
-    if (r === 1) { rank1++; skillRank1++; }
+    if (score === 0) errors.push(`${s}: positive has no lexical overlap: "${prompt}"`);
+    if (r === 1 && score > 0) { rank1++; skillRank1++; }
     else notes.push(`${s}: ranked #${r} for "${prompt}" (top: ${ranked[0][0]})`);
-    if (r > k) errors.push(`${s}: positive ranked #${r} (> top ${k}): "${prompt}" -> top: ${ranked.slice(0, 3).map(([n]) => n).join(', ')}`);
+    if (r > k) errors.push(`${s}: positive ranked #${r} (> top ${k}): "${prompt}" -> top: ${ranked.slice(0, 3).map(([n]) => n).join(', ')}${tied.length > 1 ? '; tied: ' + tied.join(', ') : ''}`);
   }
   if (pos.length && skillRank1 / pos.length < MIN_RANK1_SKILL) {
     errors.push(`${s}: rank-1 ${skillRank1}/${pos.length} (${((100 * skillRank1) / pos.length).toFixed(1)}%) is under the ${100 * MIN_RANK1_SKILL}% per-skill floor`);
   }
   for (const c of neg) {
     if (c.owner && !skills.includes(c.owner)) errors.push(`${s}: negative owner "${c.owner}" is not a skill`);
-    const ranked = rank(c.prompt).map(([name]) => name);
-    if (ranked[0] === s) { errors.push(`${s}: negative prompt ranked this skill #1: "${c.prompt}"`); continue; }
+    const scores = rank(c.prompt);
+    const ranked = scores.map(([name]) => name);
     const mine = ranked.indexOf(s), owner = ranked.indexOf(c.owner);
-    if (owner > mine) errors.push(`${s}: negative "${c.prompt}" ranks ${s} #${mine + 1} above its owner ${c.owner} #${owner + 1}`);
+    const score = scores[mine][1];
+    if (score > 0 && score === scores[0][1]) errors.push(`${s}: negative prompt ranked this skill #1: "${c.prompt}"`);
+    if (owner >= 0 && scores[owner][1] === score) errors.push(`${s}: negative "${c.prompt}" tied with owner ${c.owner}`);
+    else if (owner >= 0 && scores[owner][1] < score) errors.push(`${s}: negative "${c.prompt}" ranks ${s} #${mine + 1} above its owner ${c.owner} #${owner + 1}`);
   }
 }
 if (positives && rank1 / positives < MIN_RANK1) {

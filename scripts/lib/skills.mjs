@@ -63,11 +63,13 @@ export function readSkill(name) {
   return { name, file, text, bytes: Buffer.byteLength(text), ...parseFrontmatter(text) };
 }
 
-export function walk(dir, filter = () => true) {
+export function walk(dir, filter = () => true, skipDir = () => false) {
   const out = [];
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name);
-    if (entry.isDirectory()) out.push(...walk(full, filter));
+    if (entry.isDirectory()) {
+      if (!skipDir(full)) out.push(...walk(full, filter, skipDir));
+    }
     else if (filter(full)) out.push(full);
   }
   return out;

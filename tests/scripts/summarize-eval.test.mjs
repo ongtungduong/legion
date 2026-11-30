@@ -45,7 +45,7 @@ function tempRoot(kinds = KINDS) {
 }
 
 const EXPECTED = {
-  schemaVersion: 3,
+  schemaVersion: 4,
   label: 'full',
   claudeVersion: '9.9.9',
   model: 'sonnet',
@@ -73,23 +73,23 @@ const EXPECTED = {
     {
       name: 'alpha-fires',
       runs: 3,
-      with: { passRate: 0.6667, meanScore: 0.8333, costUsd: 0.2, turns: 6, seconds: 20 },
-      without: { passRate: 0, meanScore: 0.3333, costUsd: 0.1, turns: 2, seconds: 10 },
+      with: { runs: 3, errors: 0, scored: 3, passRate: 0.6667, meanScore: 0.8333, costUsd: 0.2, turns: 6, seconds: 20 },
+      without: { runs: 3, errors: 0, scored: 3, passRate: 0, meanScore: 0.3333, costUsd: 0.1, turns: 2, seconds: 10 },
       delta: 0.5,
       graders: {
-        'kept-bar': { kind: 'guard', with: 1, without: 3 },
-        quality: { kind: 'lift', with: 2, without: 2 },
-        'report-line': { kind: 'protocol', with: 3, without: 0 },
-        'skill-fired': { kind: 'routing', with: 3, without: 0 },
+        'kept-bar': { kind: 'guard', with: 1, without: 3, observedWith: 3, observedWithout: 3 },
+        quality: { kind: 'lift', with: 2, without: 2, observedWith: 3, observedWithout: 3 },
+        'report-line': { kind: 'protocol', with: 3, without: 0, observedWith: 3, observedWithout: 3 },
+        'skill-fired': { kind: 'routing', with: 3, without: 0, observedWith: 3, observedWithout: 3 },
       },
     },
     {
       name: 'zeta-stays-quiet',
       runs: 2,
-      with: { passRate: 0.5, meanScore: 0.5, costUsd: 0.1, turns: 3, seconds: 5 },
+      with: { runs: 2, errors: 0, scored: 2, passRate: 0.5, meanScore: 0.5, costUsd: 0.1, turns: 3, seconds: 5 },
       without: null,
       delta: null,
-      graders: { 'not-fired': { kind: 'routing', with: 1, without: null } },
+      graders: { 'not-fired': { kind: 'routing', with: 1, without: null, observedWith: 2, observedWithout: 0 } },
     },
   ],
 };
@@ -101,6 +101,42 @@ test('writes a compact summary named by run date and label', () => {
   const text = fs.readFileSync(summaryPath(root, '2030-01-02-full.json'), 'utf8');
   assert.deepEqual(JSON.parse(text), EXPECTED);
   assert.equal(text, `${JSON.stringify(EXPECTED, null, 2)}\n`, 'key order, 2-space indent, trailing newline');
+});
+
+test('failed runs report cost but supply no quality observations', () => {
+  const root = tempRoot();
+  const input = withModel(root, 'sonnet');
+  const result = JSON.parse(fs.readFileSync(input));
+  for (const c of result.cases) {
+    for (const runs of Object.values(c.arms)) {
+      for (const r of runs) Object.assign(r, { error: 'fixture error', graders: [], score: 0 });
+    }
+  }
+  fs.writeFileSync(input, JSON.stringify(result));
+  const { code, out } = run(root, input, 'failed');
+  assert.equal(code, 0, out);
+  const s = JSON.parse(fs.readFileSync(summaryPath(root, '2030-01-02-failed.json')));
+  assert.equal(s.cases[0].with.errors, 3);
+  assert.equal(s.cases[0].with.costUsd, 0.2);
+  assert.equal(s.cases[0].with.meanScore, null);
+  assert.equal(s.totals.meanDelta, null);
+  assert.equal(s.totals.lift.delta, null);
+  assert.equal(s.totals.lift.ci95, null);
+  assert.match(out, /no paired outcome observations/i);
+});
+
+test('an absent grader is excluded from its own denominator', () => {
+  const root = tempRoot();
+  const input = withModel(root, 'sonnet');
+  const result = JSON.parse(fs.readFileSync(input));
+  const runs = result.cases.find((c) => c.name === 'alpha-fires').arms.with;
+  const failed = runs.find((r) => r.graders.some((g) => g.name === 'quality' && !g.passed));
+  failed.graders = failed.graders.filter((g) => g.name !== 'quality');
+  fs.writeFileSync(input, JSON.stringify(result));
+  assert.equal(run(root, input, 'mixed').code, 0);
+  const s = JSON.parse(fs.readFileSync(summaryPath(root, '2030-01-02-mixed.json')));
+  assert.equal(s.totals.lift.with, 1);
+  assert.equal(s.cases[0].graders.quality.observedWith, 2);
 });
 
 test('leaves out prompts, evidence, and local paths', () => {

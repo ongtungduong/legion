@@ -177,10 +177,32 @@ const newSkill = (root, name, fm = [`name: ${name}`, `description: ${DESC}`, 'li
   write(root, `skills/${name}/SKILL.md`, `---\n${fm.join('\n')}\n---\n${body}`);
 const quietCase = 'evals/plugin/creating-skills-stays-quiet-on-plan-request';
 
+test('scaffold path supports quoted filenames and YAML comments', () => {
+  const root = copyRepo();
+  const dir = 'evals/plugin/coding-fires-on-approved-spec';
+  fs.renameSync(path.join(root, dir, 'fixture.sh'), path.join(root, dir, 'fixture setup.sh'));
+  edit(root, `${dir}/case.yaml`, (t) => t.replace('fixture.sh', '"fixture setup.sh" # case setup'));
+  const { code, out } = run('validate.mjs', root);
+  assert.equal(code, 0, out);
+});
+
 // Every firing case of creating-skills: the two rules below must break all of them.
 const skillCreatorFiringCases = ['creating-skills-fires-on-new-skill', 'creating-skills-fixes-existing-skill'];
 
 const validateRules = [
+  ['wrong license', (r) => edit(r, 'skills/coding/SKILL.md', (t) => t.replace('license: MIT', 'license: Other')), /license must be MIT/],
+  ['missing author', (r) => edit(r, 'skills/coding/SKILL.md', (t) => t.replace(/^  author:.*$/m, '')), /metadata.author is required/],
+  ['missing scaffold', (r) => rm(r, 'evals/plugin/coding-fires-on-approved-spec/fixture.sh'), /scaffold_script.*fixture.sh/],
+  ['scaffold symlink outside case', (r) => {
+    const fixture = path.join(r, 'evals/plugin/coding-fires-on-approved-spec/fixture.sh');
+    fs.unlinkSync(fixture);
+    fs.symlinkSync('../coding-writes-delta-spec/fixture.sh', fixture);
+  }, /scaffold_script.*inside the case/],
+  ['scaffold outside case', (r) => edit(r, 'evals/plugin/coding-fires-on-approved-spec/case.yaml', (t) => t.replace('fixture.sh', '../coding-writes-delta-spec/fixture.sh')), /scaffold_script/],
+  ['guard on wrong event', (r) => edit(r, 'hooks/hooks.json', (t) => t.replace('PreToolUse', 'PostToolUse')), /PreToolUse.*guard/],
+  ['guard misses tool', (r) => edit(r, 'hooks/hooks.json', (t) => t.replace('Edit|', '')), /PreToolUse.*guard.*Edit/],
+  ['invalid guard matcher', (r) => edit(r, 'hooks/hooks.json', (t) => t.replace('Read|', '(|')), /invalid PreToolUse matcher/],
+  ['guard command only mentioned in text', (r) => edit(r, 'hooks/hooks.json', (t) => t.replace('bash ', 'echo ')), /PreToolUse guard missing/],
   ['skill directory without SKILL.md', (r) => fs.mkdirSync(path.join(r, 'skills/zz-empty')), /skills\/zz-empty: missing SKILL\.md/],
   ['unclosed frontmatter', (r) => edit(r, 'skills/creating-skills/SKILL.md', (t) => t.replace(/^---\n/, '--\n')), /creating-skills\/SKILL\.md: missing or unclosed frontmatter/],
   ['directory name not kebab-case', (r) => newSkill(r, 'Zz_Bad', ['name: Zz_Bad', `description: ${DESC}`]), /skills\/Zz_Bad: directory name must be kebab-case/],
@@ -270,6 +292,14 @@ test('a SKILL.md over the soft line limit warns but passes', () => {
 
 const triggers = (root, name, fn) => json(root, `evals/triggers/${name}.json`, fn);
 const triggerRules = [
+  ['zero overlap', (r) => triggers(r, 'auditing-security', (j) => ({ ...j, positive: [...j.positive, 'qxzzqxzz'] })), /no lexical overlap/],
+  ['nonzero tie for first place', (r) => {
+    for (const name of ['qxxone', 'qxxtwo']) {
+      newSkill(r, name, [`name: ${name}`, 'description: Qxxshared']);
+      write(r, `evals/triggers/${name}.json`, JSON.stringify({ positive: ['qxxshared'], negative: [] }));
+    }
+  }, /qxxone: positive ranked #2 .*tied: qxxone, qxxtwo/],
+  ['owner ties target', (r) => triggers(r, 'planning', (j) => ({ ...j, negative: [...j.negative, { prompt: 'qxzzqxzz', owner: 'coding' }] })), /tied.*coding/],
   ['skill without a trigger file', (r) => rm(r, 'evals/triggers/planning.json'), /planning: missing evals\/triggers\/planning\.json/],
   ['too few positive prompts', (r) => triggers(r, 'creating-skills', (j) => ({ ...j, positive: j.positive.slice(0, 4) })), /creating-skills: needs at least 5 positive prompts/],
   ['too few negative prompts', (r) => triggers(r, 'creating-skills', (j) => ({ ...j, negative: j.negative.slice(0, 1) })), /creating-skills: needs at least 2 negative prompts/],

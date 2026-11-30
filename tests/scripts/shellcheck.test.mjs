@@ -49,12 +49,18 @@ function run(root, env) {
 
 test('lints registered hooks and *.sh files, not node_modules', () => {
   const root = fixtureRepo();
+  fs.writeFileSync(path.join(root, 'root.sh'), 'true\n');
+  for (const dir of ['evals/plugin/results', 'packages/demo/node_modules']) {
+    fs.mkdirSync(path.join(root, dir), { recursive: true });
+    fs.writeFileSync(path.join(root, dir, 'skip.sh'), 'true\n');
+  }
   const { bin, log } = fakeShellcheck(0);
   const { code, out } = run(root, { PATH: `${bin}:/usr/bin:/bin` });
   assert.equal(code, 0, out);
   const args = fs.readFileSync(log, 'utf8');
   assert.match(args, /hooks\/start/);
   assert.match(args, /tests\/a\.sh/);
+  assert.match(args, /root\.sh/);
   assert.doesNotMatch(args, /skip\.sh/);
 });
 

@@ -111,4 +111,15 @@ case "$out" in
   *) echo "FAIL: works with no PATH (no external command) (output: $out)" >&2; fail=1 ;;
 esac
 
+expect allow "Glob one dependency file" '{"tool_name":"Glob","tool_input":{"pattern":"node_modules/lodash/package.json"}}'
+expect allow "Glob scoped through path" '{"tool_name":"Glob","tool_input":{"path":"/p/node_modules","pattern":"lodash/**"}}'
+expect deny "Glob across scoped path" '{"tool_name":"Glob","tool_input":{"path":"/p/node_modules","pattern":"**/*.js"}}'
+expect allow "Glob within one dependency" '{"tool_name":"Glob","tool_input":{"pattern":"**/node_modules/lodash/**/*.js"}}'
+expect deny "Glob across packages" '{"tool_name":"Glob","tool_input":{"pattern":"node_modules/*/package.json"}}'
+expect allow "quoted message" "$(bash_json "echo 'example; rg foo node_modules'")"
+expect allow "heredoc documentation" "$(bash_json "cat <<'DOC'\nrg foo node_modules\nDOC")"
+expect deny "command after heredoc" "$(bash_json "cat <<'DOC'\nexample\nDOC\nrg foo node_modules")"
+expect deny "strongest decision within one search" "$(bash_json 'rg foo dist node_modules')"
+padding="$(printf '%100000s' '')"
+expect ask "large Write with path after content" "{\"tool_name\":\"Write\",\"tool_input\":{\"content\":\"$padding\",\"file_path\":\"/p/.env\"}}"
 exit "$fail"
