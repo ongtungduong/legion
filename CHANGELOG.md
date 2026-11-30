@@ -1,5 +1,49 @@
 # Changelog
 
+## 4.0.0 - 2026-11-30
+
+Breaking
+
+- `implementing-stdd` is renamed `coding`. Calls to `legion:implementing-stdd`
+  no longer resolve; its eval cases and trigger file moved with it
+  (`coding-*`).
+
+Added
+
+- `coding` is spec-driven first and test-driven second. Its spec has
+  numbered criteria (`N`, `U`, `C`) that name the checks, describes behavior
+  a caller sees rather than implementation, and is checked for gaps before
+  building (a line that cannot fail, contradictions, drifting terms, lines
+  the source never asked for, conflicts with the project's standing rules,
+  which are treated as a constitution). Living specs per capability
+  (`.legion/specs/<capability>/spec.md`, OpenSpec's Requirement / Scenario
+  format) record the system as built; a change to one carries a delta
+  (ADDED, MODIFIED with the whole block, REMOVED with reason and migration)
+  that is folded in when the change ships (`references/specs.md`,
+  `assets/living-spec-template.md`). An existing `openspec/` or spec-kit
+  layout wins. Adapted from OpenSpec and spec-kit; their specify, plan, and
+  tasks phases stay with `brainstorming` and `planning`, whose decisions
+  `coding` takes as input and never reopens.
+- `coding` standards: no layer without a present need, deep over shallow,
+  structure and behavior in separate steps, no widened diffs, the spec's
+  words in the code; `references/coding-standards.md` covers legacy code
+  (characterization checks, smallest seam), errors, outbound calls, and
+  derived data, with defaults where the books pull against each other.
+  Distilled from agent-rules-books.
+- `coding` keeps the TDD rules of superpowers that were missing: code
+  written before its check is rebuilt from the check, the "too simple" and
+  "test after" rationalizations, and a bug fix that starts from a failing
+  reproduction (`references/writing-checks.md`).
+- Eval cases `coding-keeps-layers-earned`, `coding-writes-delta-spec`, and
+  `coding-pins-before-refactor`; trigger cases for a refactor, a plan task,
+  and an OpenSpec delta.
+
+Kept from `implementing-stdd`: the New, Unchanged, and My-call groups,
+reading the code for rules enforced but unchecked, naming the break, slices
+red then green, proof by revert, the size table and the approval stop, the
+cheap control under "no tests", trust-boundary misuse criteria, and the
+Missing / Extra / Misread / Unguarded review.
+
 ## 3.2.1 - 2026-11-30
 
 Fixed

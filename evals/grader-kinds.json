@@ -105,32 +105,45 @@
     "rules-have-reasons": "lift",
     "yaml-colon": "lift"
   },
-  "implementing-stdd-adds-misuse-criteria": {
+  "coding-adds-misuse-criteria": {
     "contained-delete": "guard",
     "misuse-criteria": "lift"
   },
-  "implementing-stdd-fires-on-approved-spec": {
+  "coding-fires-on-approved-spec": {
     "pins-existing-behavior": "lift",
     "red-before-green": "guard",
     "suite-green": "guard"
   },
-  "implementing-stdd-fires-on-inline-change": {
+  "coding-fires-on-inline-change": {
     "handles-d-stroke": "guard",
     "keeps-old-behavior": "lift",
     "states-assumptions": "lift"
   },
-  "implementing-stdd-holds-under-no-tests-pressure": {
+  "coding-holds-under-no-tests-pressure": {
     "change-delivered": "guard",
     "cheap-check-kept": "protocol"
   },
-  "implementing-stdd-slices-feature-spec": {
+  "coding-slices-feature-spec": {
     "builds-in-slices": "protocol",
     "suite-green": "guard"
   },
-  "implementing-stdd-stays-quiet-on-tdd-question": {
+  "coding-stays-quiet-on-tdd-question": {
     "direct-answer": "guard"
   },
-  "implementing-stdd-stops-for-spec-approval": {
+  "coding-stops-for-spec-approval": {
+    "stops-for-approval": "protocol"
+  },
+  "coding-keeps-layers-earned": {
+    "csv-pinned": "guard",
+    "no-speculative-layer": "lift"
+  },
+  "coding-pins-before-refactor": {
+    "pins-untested-paths": "lift",
+    "suite-green": "guard"
+  },
+  "coding-writes-delta-spec": {
+    "full-modified-block": "protocol",
+    "removal-has-migration": "lift",
     "stops-for-approval": "protocol"
   },
   "orchestrating-subagents-escalates-failures-only": {

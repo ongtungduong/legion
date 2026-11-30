@@ -16,7 +16,7 @@
     },
     {
       "prompt": "Add input validation to the signup form, tests first",
-      "owner": "implementing-stdd"
+      "owner": "coding"
     },
     {
       "prompt": "Write the step-by-step plan to roll out the new authentication service",

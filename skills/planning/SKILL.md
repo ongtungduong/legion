@@ -214,7 +214,7 @@ needs the cause.
    with `legion:orchestrating-subagents`, which takes the plan's tasks as
    its pieces and decides for each whether it runs inline or on a subagent,
    on which tier, and in which parallel group; for a task that builds or
-   changes behavior in software, offer `legion:implementing-stdd` for that
+   changes behavior in software, offer `legion:coding` for that
    task. When a checkpoint later hits a replan trigger, update the plan
    deliberately: what changed, what moves, and the user's agreement.
 

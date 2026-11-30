@@ -41,7 +41,7 @@ Legion conventions on top of the spec:
   `optimizing-prompts`, `orchestrating-subagents`; each names no domain (code
   included) as its default, and its domain examples belong in evals.
   **Engineering** (software, infrastructure, data, security):
-  `implementing-stdd`, `debugging`, `auditing-security`; each may name engineering
+  `coding`, `debugging`, `auditing-security`; each may name engineering
   artifacts (tests, builds, deploys, queries) but no single language or stack
   as its default.
 - Everything is in English: skill content and docs for humans (`README.md`, `docs/`).
