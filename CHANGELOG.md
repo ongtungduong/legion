@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.1.1 - 2026-11-30
+
+- The Claude Code guard distinguishes search patterns from files passed to
+  `rg` and `grep`, including inline pattern-file options and shell redirections.
+
 ## 4.1.0 - 2026-11-30
 
 - Add native Codex marketplace installation and shared skill workflows. Prompt optimization follows the caller’s host by default. The guard runs on Claude Code.

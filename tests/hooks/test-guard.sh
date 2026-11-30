@@ -91,6 +91,20 @@ expect allow "Bash grep -rn -m 1 for build in scripts is allowed" "$(bash_json '
 expect deny  "Bash rg -A 3 foo in node_modules is denied" "$(bash_json 'rg -A 3 foo node_modules')"
 expect allow "Bash fd for the word build is allowed"   "$(bash_json 'fd build')"
 expect ask   "Bash rg --files over dist asks"          "$(bash_json 'rg --files dist')"
+expect allow "Bash rg can search documentation for a secret filename" "$(bash_json "rg -n '\\\\.env' README.md")"
+expect allow "Bash rg accepts a secret filename as an explicit pattern" "$(bash_json "rg -e '.env' README.md")"
+expect allow "Bash grep accepts a secret filename as an inline pattern" "$(bash_json 'grep --regexp=.env README.md')"
+expect ask   "Bash rg reads a secret filename passed as a pattern file" "$(bash_json 'rg -f .env README.md')"
+expect ask   "Bash rg reads a secret filename passed as an inline pattern file" "$(bash_json 'rg --file=.env README.md')"
+expect ask   "Bash grep reads a secret filename passed as an attached pattern file" "$(bash_json 'grep -f.env README.md')"
+expect ask   "Bash grep reads a secret pattern file after a recursive flag" "$(bash_json 'grep -rf.env src')"
+expect ask   "Bash rg reads a secret filename passed as a search path" "$(bash_json 'rg KEY -- .env')"
+expect ask   "Bash rg reads a search path before an explicit pattern" "$(bash_json 'rg .env -e KEY')"
+expect ask   "Bash rg reads a secret file selected by a glob" "$(bash_json "rg KEY -g '.env' .")"
+expect ask   "Bash rg reads a secret file selected by an inline glob" "$(bash_json 'rg KEY --glob=.env .')"
+expect ask   "Bash rg reads a secret filename passed by redirection" "$(bash_json 'rg < .env KEY')"
+expect allow "Bash rg can search a here-string containing a secret filename" "$(bash_json "rg KEY <<< '.env'")"
+expect ask   "Bash find still asks about a secret filename in an expression" "$(bash_json "find . -name '.env' -print")"
 
 # dist and build can be source folders (a Go cmd/build, a Python build/
 # package): the user decides, the agent is not locked out. node_modules is
