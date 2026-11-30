@@ -11,7 +11,7 @@
 # message tells it to.
 #
 # Bash builtins only: the hook runs before every matched tool call, so it
-# forks no process, and it must work with a broken PATH. It fails open: input
+# needs no external command, and it must work with a broken PATH. It fails open: input
 # it cannot read is allowed, because a guard bug must not stop the user's work
 # (Claude Code's own permission rules still apply).
 set -uo pipefail
@@ -19,8 +19,9 @@ set -f # word splitting below must never expand globs from the command text
 
 [ "${LEGION_GUARD:-on}" = off ] && exit 0
 
-input=""
-IFS= read -r -d '' input || true
+# Bash reads a redirected file in blocks. Some hosts supply a socket that
+# cannot be reopened through /dev/stdin; read the original descriptor there.
+if ! input=$(</dev/stdin) 2>/dev/null; then IFS= read -r -d '' input || true; fi
 
 # json_string <field>: REPLY = the first "<field>": "<string>" value, with its
 # JSON escapes kept, or empty.
@@ -30,7 +31,11 @@ json_string() {
 }
 
 # A name that is safe to put in a JSON string: no quotes or backslashes.
-safe() { REPLY="${1//\\/}"; REPLY="${REPLY//\"/}"; }
+safe() {
+  REPLY="${1//\\/}"
+  REPLY="${REPLY//\"/}"
+  if [[ $REPLY == *[[:cntrl:]]* ]]; then REPLY="this file"; fi
+}
 
 emit() { # $1 decision, $2 reason
   printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"%s","permissionDecisionReason":"%s"}}\n' "$1" "$2"
@@ -76,15 +81,18 @@ heavy_target() {
 
 # heavy_glob <glob>: true when a search glob walks into one of those folders
 # from the top or through "**/". Exclusions ("!...") are what we want.
-heavy_glob_re='(^|\*\*/)(node_modules|dist|build)(/|$)'
+heavy_glob_re='(^|\*\*/)(node_modules|dist|build)(/([^/]*))?(/|$)'
 heavy_glob() {
   case "$1" in '!'*) return 1 ;; esac
-  if [[ $1 =~ $heavy_glob_re ]]; then REPLY="${BASH_REMATCH[2]}"; return 0; fi
+  if [[ $1 =~ $heavy_glob_re ]]; then
+    local folder="${BASH_REMATCH[2]}" first="${BASH_REMATCH[4]}"
+    case "$first" in ''|*'*'*|*'?'*|*'['*|*'{'*) REPLY="$folder"; return 0 ;; esac
+  fi
   return 1
 }
 
 ask_secret() { emit ask "Legion guard: $1 may contain secrets. Allow this $tool call?"; }
-deny_scan() { emit deny "Legion guard: broad scan of $1/ blocked; search one package or subfolder, or read the file directly. If the command only mentions the folder (text in a heredoc or a message), write that text with the Write or Edit tool."; }
+deny_scan() { emit deny "Legion guard: broad scan of $1/ blocked; search one package or subfolder, or read the file directly."; }
 ask_scan() { emit ask "Legion guard: $1/ usually holds generated output, and a broad scan of it floods the context. Allow this $tool call? Decline if one subfolder or file would do."; }
 # note_heavy <name>: remember a broadly scanned folder; node_modules wins,
 # because it is the one that is denied.
@@ -98,22 +106,28 @@ decide() {
   return 0
 }
 
-# bash_segment <one command>: sets scanner/heavy/secret for one simple command.
+# bash_segment <words...>: checks the arguments of one simple command.
 # Values of options that take a pattern or an exclusion are skipped, so
 # "--exclude-dir=node_modules" and "-not -path './dist/*'" never count.
 bash_segment() {
-  local word prev="" seen_grep="" is_scanner="" seg_heavy=""
+  local word prev="" seen_grep="" is_scanner="" executable=""
   # A search tool's first positional word is its pattern, not a folder,
   # unless the pattern came through -e / --regexp / -f.
   local wants_pattern=""
-  local -a words=()
-  IFS=$' \t;|&<>()\'"`' read -r -a words <<< "$1" || true
-  for word in ${words[@]+"${words[@]}"}; do
+  for word in "$@"; do
+    [ -z "$secret" ] && secret_name "$word" && secret="$REPLY"
+    if [ -z "$executable" ]; then
+      case "$word" in command|env|sudo|*=*) continue ;; esac
+      executable="${word##*/}"
+      case "$executable" in
+        rg|ag|fd) is_scanner=1; wants_pattern=1 ;;
+        find) is_scanner=1 ;;
+        grep|egrep|fgrep) seen_grep=1; wants_pattern=1 ;;
+      esac
+      continue
+    fi
     case "$word" in
-      rg | ag | fd) is_scanner=1; wants_pattern=1 ;;
-      find) is_scanner=1 ;;
       --files) wants_pattern="" ;; # rg --files lists paths: no pattern
-      grep | egrep | fgrep) seen_grep=1; wants_pattern=1 ;;
       --recursive) [ -n "$seen_grep" ] && is_scanner=1 ;;
       -e | --regexp | -f | --file | --regexp=* | --file=*) wants_pattern="" ;;
       --*) ;;
@@ -124,21 +138,75 @@ bash_segment() {
       -A | -B | -C | -m | -M | -j | --context | --after-context | --before-context | --max-count | --max-columns | --threads | -maxdepth | -mindepth) ;;
       *)
         case "$word" in
-          -* | '!'* | rg | ag | grep | egrep | fgrep | find | fd) ;;
+          -* | '!'*) ;;
           *)
             if [ -n "$wants_pattern" ]; then
               wants_pattern="" # this word is the pattern
-            else
-              [ -z "$seg_heavy" ] && heavy_target "$word" && seg_heavy="$REPLY"
+            elif [ -n "$is_scanner" ] && heavy_target "$word"; then
+              note_heavy "$REPLY"
             fi
             ;;
         esac
         ;;
     esac
-    [ -z "$secret" ] && secret_name "$word" && secret="$REPLY"
     prev="$word"
   done
-  if [ -n "$is_scanner" ] && [ -n "$seg_heavy" ]; then note_heavy "$seg_heavy"; fi
+}
+
+# Tokenize simple commands without expanding or executing any of their text.
+# A quoted argument stays one word. Heredoc bodies are data until their
+# delimiter line; scanning resumes with the following command.
+scan_command() {
+  local rest="$1" token word line delimiter
+  local word_re="^([^[:space:];|&()<>\"'\\\\]+|\"([^\"\\\\]|\\\\.)*\"|'[^']*'|\\\\.)+"
+  local heredoc_re="^<<(-?)[[:blank:]]*('[^']+'|\"[^\"$]+\"|[[:alnum:]_.-]+)"
+  local -a words=() delimiters=()
+  local simple_re='^[[:alnum:] ./_=:@%+*?-]+$'
+  if [[ $rest =~ $simple_re ]]; then
+    read -r -a words <<< "$rest"
+    bash_segment ${words[@]+"${words[@]}"}
+    return
+  fi
+  while [ -n "$rest" ]; do
+    if [[ $rest == $'\n'* ]]; then
+      bash_segment ${words[@]+"${words[@]}"}
+      words=()
+      rest="${rest:1}"
+      for delimiter in ${delimiters[@]+"${delimiters[@]}"}; do
+        while [ -n "$rest" ]; do
+          line="${rest%%$'\n'*}"
+          if [[ $rest == *$'\n'* ]]; then rest="${rest#*$'\n'}"; else rest=""; fi
+          if [[ $delimiter == -* ]]; then
+            while [[ $line == $'\t'* ]]; do line="${line:1}"; done
+          fi
+          [ "$line" = "${delimiter:1}" ] && break
+        done
+      done
+      delimiters=()
+    elif [[ $rest == '<<<'* ]]; then
+      rest="${rest:3}"
+    elif [[ $rest == '#'* ]]; then
+      rest="${rest#"${rest%%$'\n'*}"}"
+    elif [[ $rest =~ $heredoc_re ]]; then
+      token="${BASH_REMATCH[0]}"
+      delimiter="${BASH_REMATCH[2]}"
+      case "$delimiter" in \"*\"|\'*\') delimiter="${delimiter:1:${#delimiter}-2}" ;; esac
+      delimiters+=("${BASH_REMATCH[1]:-+}$delimiter")
+      rest="${rest#"$token"}"
+    elif [[ $rest =~ $word_re ]]; then
+      token="${BASH_REMATCH[0]}"
+      word="$token"
+      case "$word" in \"*\") word="${word:1:${#word}-2}" ;; \'*\') word="${word:1:${#word}-2}" ;; esac
+      words+=("$word")
+      rest="${rest#"$token"}"
+    else
+      case "${rest:0:1}" in
+        ';'|'|'|'&'|'('|')') bash_segment ${words[@]+"${words[@]}"}; words=() ;;
+      esac
+      rest="${rest:1}"
+    fi
+  done
+  bash_segment ${words[@]+"${words[@]}"}
 }
 
 json_string tool_name
@@ -157,7 +225,16 @@ case "$tool" in
     if [ "$tool" = Grep ]; then json_string glob; else json_string pattern; fi
     glob="$REPLY"
     heavy="" secret=""
-    [ -n "$path" ] && heavy_target "$path" && note_heavy "$REPLY"
+    if [ -n "$path" ] && heavy_target "$path"; then
+      folder="$REPLY"
+      if [ "$tool" = Glob ] && [ -n "$glob" ]; then
+        heavy_glob "$folder/${glob#./}" && note_heavy "$folder"
+      elif [ "$tool" = Grep ] && [[ $glob == */* && $glob != '!'* ]]; then
+        heavy_glob "$folder/${glob#./}" && note_heavy "$folder"
+      else
+        note_heavy "$folder"
+      fi
+    fi
     [ -n "$glob" ] && heavy_glob "$glob" && note_heavy "$REPLY"
     if [ -n "$path" ] && secret_name "$path"; then secret="$REPLY"
     elif [ -n "$glob" ] && secret_glob "$glob"; then secret="$REPLY"; fi
@@ -167,15 +244,15 @@ case "$tool" in
     json_string command
     # Only the head of a huge command (a long heredoc) is worth scanning.
     command="${REPLY:0:8192}"
+    # Raw control bytes cannot occur in a JSON string. Set escaped backslashes
+    # aside so a literal backslash followed by n stays part of its shell word.
+    command="${command//\\\\/$'\001'}"
     command="${command//\\\"/\"}" # unescape \" so quoted names split cleanly
-    command="${command//\\n/;}"   # an escaped newline separates commands
+    command="${command//\\n/$'\n'}"
+    command="${command//\\t/$'\t'}"
+    command="${command//$'\001'/\\}"
     heavy="" secret=""
-    rest="${command//&/;}"
-    rest="${rest//|/;}"
-    while [ -n "$rest" ]; do
-      bash_segment "${rest%%;*}"
-      case "$rest" in *';'*) rest="${rest#*;}" ;; *) rest="" ;; esac
-    done
+    scan_command "$command"
     decide
     ;;
 esac

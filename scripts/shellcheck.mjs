@@ -6,21 +6,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { ROOT, walk, rel } from './lib/skills.mjs';
+import { commandHooks } from './lib/hooks.mjs';
 
-const SKIP_DIRS = new Set(['.git', 'node_modules', '.legion', path.join('evals', 'results'), path.join('evals', 'plugin', 'results')]);
-
-let hooksConfig = '';
-try { hooksConfig = fs.readFileSync(path.join(ROOT, 'hooks', 'hooks.json'), 'utf8'); } catch { /* validate.mjs reports it */ }
-const hooks = [...hooksConfig.matchAll(/\$\{CLAUDE_PLUGIN_ROOT\}\/(hooks\/[A-Za-z0-9._-]+)/g)].map((m) => path.join(ROOT, m[1]));
-
-const scripts = [];
-for (const entry of fs.readdirSync(ROOT, { withFileTypes: true })) {
-  if (!entry.isDirectory()) continue;
-  const dir = path.join(ROOT, entry.name);
-  if (SKIP_DIRS.has(entry.name)) continue;
-  const skip = (f) => [...SKIP_DIRS].some((d) => rel(f).startsWith(d + path.sep));
-  scripts.push(...walk(dir, (f) => f.endsWith('.sh') && !skip(f)));
-}
+const config = JSON.parse(fs.readFileSync(path.join(ROOT, 'hooks', 'hooks.json'), 'utf8'));
+const hooks = commandHooks(config).map(({ file }) => path.join(ROOT, file));
+const skipNames = new Set(['.git', 'node_modules', '.legion']);
+const skipPaths = new Set([path.join('evals', 'results'), path.join('evals', 'plugin', 'results')]);
+const scripts = walk(ROOT, (f) => f.endsWith('.sh'), (dir) => skipNames.has(path.basename(dir)) || skipPaths.has(rel(dir)));
 const files = [...new Set([...hooks.filter((f) => fs.existsSync(f)), ...scripts])].sort();
 
 const res = spawnSync('shellcheck', files, { cwd: ROOT, encoding: 'utf8' });

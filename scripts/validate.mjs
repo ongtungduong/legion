@@ -10,6 +10,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { ROOT, SKILLS_DIR, TRIGGERS_DIR, listSkills, readSkill, parseFrontmatter, walk, rel } from './lib/skills.mjs';
 import { DECLARED_KINDS, isRoutingGrader, loadGraderKinds } from './lib/grader-kinds.mjs';
+import { commandHooks } from './lib/hooks.mjs';
 
 const errors = [];
 const warnings = [];
@@ -33,6 +34,8 @@ for (const name of skills) {
   if (!skill) { err(`${where}: missing SKILL.md`); continue; }
   if (skill.error) { err(`${where}/SKILL.md: ${skill.error}`); continue; }
   const fm = skill.data;
+  if (fm.license !== 'MIT') err(`${where}: license must be MIT`);
+  if (typeof fm.metadata?.author !== 'string' || !fm.metadata.author.trim()) err(`${where}: metadata.author is required`);
 
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(name)) err(`${where}: directory name must be kebab-case`);
   if (fm.name !== name) err(`${where}: frontmatter name "${fm.name}" must equal directory name`);
@@ -140,11 +143,34 @@ if (fs.existsSync(EVALS_DIR)) {
     const watched = [owner];
 
     const promptFile = path.join(dir, 'prompt.md');
+    const caseFile = path.join(dir, 'case.yaml');
+    if (fs.existsSync(caseFile)) {
+      // Read the repo's block-style context mapping. Other case fields can
+      // contain CLI-specific arrays or multiline prompts.
+      const lines = fs.readFileSync(caseFile, 'utf8').split(/\r?\n/);
+      const start = lines.findIndex((line) => /^context:/.test(line));
+      if (start >= 0 && !/^context:\s*(?:#.*)?$/.test(lines[start])) {
+        err(`${where}/case.yaml: use a block mapping for context`);
+      }
+      for (const line of start < 0 ? [] : lines.slice(start + 1)) {
+        if (/^\s*(?:#.*)?$/.test(line)) continue;
+        if (/^\S/.test(line)) break;
+        if (!/^\s+scaffold_script\s*:/.test(line)) continue;
+        const field = line.match(/^\s+scaffold_script\s*:\s*(?:"([^"]+)"|'([^']+)'|([^\s"'#]+))\s*(?:#.*)?$/);
+        if (!field) { err(`${where}/case.yaml: scaffold_script requires a relative file path`); continue; }
+        const script = field[1] ?? field[2] ?? field[3];
+        const target = path.resolve(dir, script);
+        if (path.isAbsolute(script) || !fs.statSync(target, { throwIfNoEntry: false })?.isFile()
+          || !fs.realpathSync(target).startsWith(fs.realpathSync(dir) + path.sep)) {
+          err(`${where}/case.yaml: scaffold_script "${script}" must name a file inside the case`);
+        }
+      }
+    }
     if (fs.existsSync(promptFile)) {
       const { data, error } = parseFrontmatter(fs.readFileSync(promptFile, 'utf8'));
       if (error) err(`${where}/prompt.md: ${error}`);
       else for (const key of ['description', 'expected_outcome']) if (!data[key]) err(`${where}/prompt.md: frontmatter needs ${key}`);
-    } else if (!fs.existsSync(path.join(dir, 'case.yaml'))) err(`${where}: needs prompt.md or case.yaml`);
+    } else if (!fs.existsSync(caseFile)) err(`${where}: needs prompt.md or case.yaml`);
 
     const gradersDir = path.join(dir, 'graders');
     const graders = fs.existsSync(gradersDir) ? fs.readdirSync(gradersDir).filter((f) => f.endsWith('.md')) : [];
@@ -240,9 +266,19 @@ if (new Set(Object.values(versions)).size !== 1) {
 }
 if (plugin && market && market.plugins?.[0]?.name !== plugin.name) err('marketplace.json plugin name differs from plugin.json');
 // Every hook script hooks.json runs must exist and be executable.
-const hookFiles = new Set(
-  [...JSON.stringify(hooksConfig ?? {}).matchAll(/\$\{CLAUDE_PLUGIN_ROOT\}\/(hooks\/[A-Za-z0-9._-]+)/g)].map((m) => m[1]),
-);
+const registrations = commandHooks(hooksConfig);
+const hookFiles = new Set(registrations.map(({ file }) => file));
+const uncovered = new Set(['Read', 'Edit', 'Write', 'Grep', 'Glob', 'Bash']);
+for (const { event, matcher, file } of registrations) {
+  if (event !== 'PreToolUse' || file !== 'hooks/guard') continue;
+  if (matcher === undefined || matcher === '' || matcher === '*') { uncovered.clear(); continue; }
+  if (typeof matcher !== 'string') { err('hooks/hooks.json: invalid PreToolUse matcher type'); continue; }
+  try {
+    const pattern = new RegExp(`^(?:${matcher})$`);
+    for (const tool of uncovered) if (pattern.test(tool)) uncovered.delete(tool);
+  } catch { err(`hooks/hooks.json: invalid PreToolUse matcher "${matcher}"`); }
+}
+if (uncovered.size) err(`hooks/hooks.json: PreToolUse guard missing for ${[...uncovered].join(', ')}`);
 if (!hookFiles.size) err('hooks/hooks.json registers no hook under ${CLAUDE_PLUGIN_ROOT}/hooks/');
 for (const name of hookFiles) {
   const hook = path.join(ROOT, name);

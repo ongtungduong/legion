@@ -61,19 +61,24 @@ const runMean = (runs, key, places) => round(mean(runs.map((r) => r[key]).filter
 
 function arm(runs) {
   if (!Array.isArray(runs) || !runs.length) return null;
+  const scored = runs.filter((r) => !r.error && r.graders?.some((g) => g.scored !== false && typeof g.passed === 'boolean'));
   return {
-    passRate: round(mean(runs.map((r) => (r.passed ? 1 : 0)))),
-    meanScore: round(mean(runs.map((r) => (typeof r.score === 'number' ? r.score : 0)))),
+    runs: runs.length,
+    errors: runs.filter((r) => r.error).length,
+    scored: scored.length,
+    passRate: round(mean(scored.filter((r) => typeof r.passed === 'boolean').map((r) => Number(r.passed)))),
+    meanScore: runMean(scored, 'score', 4),
     costUsd: runMean(runs, 'costUsd', 4),
     turns: runMean(runs, 'turns', 2),
     seconds: runMean(runs, 'durationSeconds', 1),
   };
 }
 
-// Runs in which the named grader passed, or null when the arm did not run.
-function passes(runs, name) {
-  if (!Array.isArray(runs) || !runs.length) return null;
-  return runs.filter((r) => (r.graders ?? []).some((g) => g.name === name && g.passed)).length;
+function observations(runs, name) {
+  const verdicts = (runs ?? []).filter((r) => !r.error)
+    .map((r) => r.graders?.find((g) => g.name === name)?.passed)
+    .filter((passed) => typeof passed === 'boolean');
+  return { observed: verdicts.length, passes: verdicts.length ? verdicts.filter(Boolean).length : null };
 }
 
 const { kinds } = loadGraderKinds();
@@ -90,15 +95,16 @@ const cases = result.cases
     const withArm = arm(c.arms?.with);
     const withoutArm = arm(c.arms?.without);
     const runs = c.arms?.with?.length ?? 0;
-    const runsWithout = c.arms?.without?.length ?? 0;
     const graders = {};
     for (const g of [...(c.graders ?? [])].sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0))) {
       const kind = kindOf(kinds, c.name, g);
-      const entry = { kind, with: passes(c.arms?.with, g.name), without: passes(c.arms?.without, g.name) };
+      const w = observations(c.arms?.with, g.name);
+      const b = observations(c.arms?.without, g.name);
+      const entry = { kind, with: w.passes, without: b.passes, observedWith: w.observed, observedWithout: b.observed };
       graders[g.name] = entry;
       kindCounts[kind] += 1;
       if (OUTCOME_KINDS.includes(kind) && entry.with !== null && entry.without !== null) {
-        outcomeRates.push({ id: `${c.name}/${g.name}`, skill: skillOf(c.name), kind, with: entry.with / runs, without: entry.without / runsWithout });
+        outcomeRates.push({ id: `${c.name}/${g.name}`, skill: skillOf(c.name), kind, with: w.passes / w.observed, without: b.passes / b.observed });
       }
     }
     return {
@@ -106,7 +112,8 @@ const cases = result.cases
       runs,
       with: withArm,
       without: withoutArm,
-      delta: withArm && withoutArm ? round(withArm.meanScore - withoutArm.meanScore) : null,
+      delta: Number.isFinite(withArm?.meanScore) && Number.isFinite(withoutArm?.meanScore)
+        ? round(withArm.meanScore - withoutArm.meanScore) : null,
       graders,
     };
   })
@@ -161,7 +168,7 @@ const judgeCost = result.cases.reduce((sum, c) => sum + [...(c.arms?.with ?? [])
 
 const agg = result.aggregates ?? {};
 const summary = {
-  schemaVersion: 3,
+  schemaVersion: 4,
   label,
   claudeVersion: result.claudeVersion ?? null,
   model,
@@ -175,9 +182,9 @@ const summary = {
   bar: BAR,
   totals: {
     cases: agg.casesTotal ?? cases.length,
-    passed: agg.casesPassed ?? null,
+    passed: cases.some((c) => c.with && c.with.scored < c.with.runs) ? null : agg.casesPassed ?? null,
     atBar: cases.filter((c) => c.with && c.with.meanScore >= BAR).length,
-    meanDelta: round(agg.meanDelta),
+    meanDelta: round(mean(cases.map((c) => c.delta).filter(Number.isFinite))),
     graders: kindCounts,
     lift,
     guard,
@@ -195,5 +202,6 @@ fs.mkdirSync(outDir, { recursive: true });
 fs.writeFileSync(out, `${JSON.stringify(summary, null, 2)}\n`);
 if (kindCounts.unclassified) console.log(`NOTE  ${kindCounts.unclassified} grader(s) have no kind in evals/grader-kinds.json (a renamed or removed case?); they count toward no outcome figure`);
 if (lift.graders) console.log(`NOTE  lift delta ${lift.delta} over ${lift.graders} grader(s)${lift.ci95 ? `, 95% interval ${lift.ci95[0]} to ${lift.ci95[1]}` : ''}`);
+if (!outcomeRates.length) console.log('NOTE  no paired outcome observations; lift and guard deltas are unavailable');
 if (regressions.length) console.log(`NOTE  the plugin arm lost ${regressions.length} outcome grader(s): ${regressions.join(', ')}`);
 console.log(`summarize-eval: wrote ${path.relative(ROOT, out)} (${cases.length} cases, ${model}, Claude Code ${summary.claudeVersion})`);

@@ -1,5 +1,14 @@
 # Changelog
 
+## 4.0.2 - 2026-11-30
+
+- The guard allows scoped dependency globs and quoted search examples, skips
+  heredoc bodies, and reads large tool inputs in blocks where supported.
+- Eval summaries record grader observations and run errors. Lexical checks
+  require positive evidence for first place and compare tied scores explicitly.
+- Repository checks validate scaffold paths, skill licenses and authors, and
+  guard registration. ShellCheck includes root scripts and skips result trees.
+
 ## 4.0.1 - 2026-11-30
 
 Changed

@@ -62,7 +62,7 @@ that is not a Skill-call check, before it first runs, as one of:
 
 Skill-call graders are `routing` by type. The kind is declared up front so a
 result cannot relabel the grader that produced it. `npm run evals:summarize`
-(summary schema 3) reports `totals.lift` (pass rates in both arms, the mean
+(summary schema 4) reports `totals.lift` (pass rates in both arms, the mean
 per-grader delta with a 95% t interval over graders, and the delta per skill),
 `totals.guard`, every lift or guard grader the plugin arm lost under
 `totals.regressions`, and the with-arm's cost, turns, and time as a multiple of
@@ -71,6 +71,12 @@ independent and is optimistic when the graders of one case move together; a lift
 whose interval spans 0 is not yet evidence. A grader with no declared kind counts
 toward no outcome figure, and `npm run validate` rejects a new grader that
 declares none.
+
+Each arm records attempted runs, runs with errors, and scored runs. Each
+grader records its observed counts in both arms. Rates use boolean verdicts
+from successful runs. A missing observation leaves the pass count null, and
+a grader contributes to the delta only when both arms observed it. Costs
+include failed attempts. The top-level `partial` flag comes from the CLI.
 
 ```bash
 claude plugin eval . --no-publish --model sonnet --judge-model sonnet --scaffold --allow-tools Write Edit "Bash(node:*)" "Bash(npm:*)" --runs 3 --threshold 0.66 -j 3 --max-cost-usd 20 --json evals/results/<file>.json
