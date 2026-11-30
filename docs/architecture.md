@@ -12,6 +12,13 @@ qualified skill names using its installed plugin. A fresh session can start
 any available skill directly. The prompt optimizer requires explicit invocation
 on both hosts. Its default prompt target follows the host.
 
+Antigravity is a skills-only host: `npx skills` copies the eight skill
+directories into `~/.gemini/config/skills/`. It gets no guard hook, no
+`legion:` namespace, no user-invoked-only flag, and no manifest of its own
+to version. Its commands use the global scope and name the agent, because the
+project scope `.agents/skills/` is also read by Codex and would duplicate the
+plugin.
+
 ## Foundations
 
 0. **A floor, not a ceiling.** The harness adds what a strong agent lacks: a
@@ -61,7 +68,7 @@ on both hosts. Its default prompt target follows the host.
 | duongot-skills | `creating-skills` and its validator | `skills/creating-skills`, `scripts/validate-spec.mjs` |
 | cloudflare | The security audit: guidance and full-audit modes, sandbox rules, coverage ledger, hunting, adversarial validation, findings schema and validators | `skills/auditing-security`, `tests/scripts/auditing-security/` |
 
-Dropped on purpose: multi-harness support and the Windows hook wrapper; the
+Dropped on purpose: the Windows hook wrapper; the
 visual brainstorm companion. Skills removed in 1.0.0 are listed in
 `CHANGELOG.md`.
 

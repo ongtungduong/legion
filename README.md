@@ -1,6 +1,7 @@
 # Legion
 
-A plugin of working skills for Codex and Claude Code. Legion gives the agent a
+A plugin of working skills for Codex and Claude Code, also installable as
+plain skills on Antigravity. Legion gives the agent a
 method for the kinds of work that go wrong when improvised: deciding what to
 do, laying out how to get it done, building it checks first, finding why
 something broke, and auditing its security. Five skills are general-purpose
@@ -119,6 +120,31 @@ A new copy is installed only when `version` in `plugin.json` changes, so every
 release bumps it. If superpowers is enabled, disable it
 (`claude plugin disable superpowers@claude-plugins-official`): both share
 skill names.
+
+### Antigravity (App and CLI)
+
+Antigravity has no Legion plugin; install the skills with
+[`npx skills`](https://github.com/vercel-labs/skills) into
+`~/.gemini/config/skills/`, which both the App and the CLI read:
+
+```bash
+npx skills add ongtungduong/legion -g -a antigravity --skill '*' -y
+npx skills update -g -y                                  # fetch the latest skills
+npx skills remove -g -a antigravity --skill '*' -y       # uninstall
+```
+
+Start a new conversation (in the CLI, `/skills reload`). The skills appear
+without the `legion:` prefix, so invoke one as `/brainstorming`.
+
+- Keep `-g` and `-a antigravity`. Without `-a`, the CLI may also select Claude
+  Code or Codex and load every skill twice beside the plugin; without `-g`, it
+  writes `.agents/skills/` in the project, which Codex reads too.
+- The guard hook is specific to Claude Code.
+- Antigravity cannot limit `optimizing-prompts` to explicit invocation, so it
+  may start on its own.
+
+Other agents that `npx skills` supports (`-a <agent>`) should work the same
+way but are untested.
 
 **Upgrading from 2.x:** 3.0.0 removes `finding-skills` and the SessionStart hook;
 the subagent tier table now lives in `orchestrating-subagents`.
