@@ -7,12 +7,12 @@ description: >-
   contract, in which group it runs concurrently, with every result verified
   and failures escalated by verification, then effort, then model. Also
   designs multi-model agent setups (a lead agent with cheaper subagents,
-  executor and advisor, a model per step) from the model-selection guidance
-  of Anthropic. Use when work is about to be delegated, in any domain: "use
+  executor and advisor, a model per step). Use when work is about to be
+  delegated, in any domain: "use
   subagents", "run this plan with agents", "split this across agents",
   "dispatch agents in parallel", "delegate the research or document review", "orchestrate
-  agents", which model each agent or step runs on, Haiku vs Sonnet vs Opus
-  vs Fable, effort levels for agents, defining subagents in .claude/agents,
+  agents", choosing a model or effort level for agents (including
+  Haiku vs Sonnet vs Opus vs Fable on Claude), defining project subagents,
   cutting the cost of an agent pipeline, even when the split looks obvious. Not for a plain question
   about how subagents work.
 license: MIT
@@ -30,9 +30,10 @@ first two outweigh the third; otherwise do the work yourself.
 
 ## Workflow
 
-1. **Check who may delegate.** The user's instructions and the harness win:
-   if the harness says to spawn subagents only when the user asks, and the
-   user has not, do the work inline and use steps 2 and 3 only to order it.
+1. **Check who may delegate.** Use delegation only when permitted by the
+   user and available in this session. Otherwise do eligible work inline.
+   If a verdict requires an independent check, leave it unverified and
+   report which check still needs another reviewer.
    A loaded skill that defines its own roles and tiers (such as
    `legion:auditing-security`) governs its own subagents; this skill fills
    only what it leaves open.
@@ -48,7 +49,9 @@ first two outweigh the third; otherwise do the work yourself.
      rules instead, since no one is there to approve the split.
    - **Without a plan**: multi-step work whose order is not obvious (several
      deliverables, shared decisions, irreversible steps) gets a plan first:
-     call the Skill tool with `legion:planning`. A plain fan-out (read many
+     load `legion:planning`. On Claude Code, call the Skill tool with
+     that name. On Codex, read and follow its installed `SKILL.md` at the
+     location the session lists. A plain fan-out (read many
      sources for a digest, apply one check to many items, independent
      pieces with no order) is split here, by source or item.
 
@@ -72,17 +75,15 @@ first two outweigh the third; otherwise do the work yourself.
    with its limits, is in [references/evidence.md](references/evidence.md);
    read it when the user questions a split or a row does not fit.
 
-3. **Assign each piece by the cost of a wrong answer.** A piece names a
-   tier, never a model; set `model` from this table. A tier never resolves
-   below this session's model for work whose verdict the user relies on. If
-   the Agent tool's list changes, keep the tiers and name the alias you chose.
-
-   | Tier | For | `model` |
-   |---|---|---|
-   | `cheap` | lookups with no judgment: find files, run commands, read logs | `haiku` |
-   | `standard` | reading material at volume: finders, reviewers, checkers | `sonnet` |
-   | `session` | work the main session builds on | omit `model`: it inherits this session's |
-   | `top` | verdicts the user relies on: verification at depth | `opus`, or a more capable model the Agent tool lists, never below this session's |
+3. **Assign each piece by the cost of a wrong answer.** Name its tier in the
+   brief and resolve it against models available for delegation in this session.
+   Use the least costly capable model for `cheap`, a capable everyday model
+   for `standard`, the current model for `session`, and the most capable
+   available for `top`. A verdict the user relies on requires at least the
+   current session's capability. When only inheritance is available, use the
+   inherited model for tiers it can satisfy. Report any unmet requirement.
+   On Claude Code, read [references/models.md](references/models.md) for
+   the Agent tool's tier mappings when choosing a model.
 
    | Piece | Tier | Why |
    |---|---|---|
@@ -100,13 +101,13 @@ first two outweigh the third; otherwise do the work yourself.
 
 4. **Set effort only where it pays.** Leave each subagent at its model's
    default effort, except when outcomes can be checked automatically (a
-   test, a build, a validator, a schema): then dispatch the batch at
-   `low` effort and re-run only the failures at `high`. This skill is the
-   instruction that asks for those effort levels.
+   test, a build, a validator, a schema): if the host offers effort control,
+   dispatch at `low` and re-run only failures at `high`, or the nearest
+   supported settings. Otherwise keep the host default.
 
 5. **Write each brief** from [assets/brief-template.md](assets/brief-template.md)
-   when you dispatch a piece. A subagent starts with none of your context,
-   so the brief carries:
+   when you dispatch a piece. Start a fresh child with history inheritance
+   off (on Codex, `fork_turns: "none"` when exposed). The brief carries:
    - one line on the goal and where this piece fits;
    - the scope: what it may read and change, and what it must leave alone
      ("read-only" when it is);
@@ -115,10 +116,8 @@ first two outweigh the third; otherwise do the work yourself.
    - how it checks its own result before reporting (the test, build, or
      script to run), when one exists;
    - when it is done, and when to stop instead: a missing input or an
-     ambiguity returns BLOCKED with the question, not a guess. A subagent
-     cannot ask you mid-task, so without a stop condition it repeats
-     steps, drifts from the task, or ends early, the commonest
-     multi-agent failures;
+     ambiguity returns BLOCKED with the question, so the worker can stop
+     when it needs a decision;
    - absolute paths, so a worker that changes directory cannot misread
      them;
    - the return contract: a status, the answer in a few lines with
@@ -128,13 +127,12 @@ first two outweigh the third; otherwise do the work yourself.
    No session history, no summaries of earlier pieces it does not need,
    and no instruction to start subagents of its own.
 
-6. **Dispatch.** Send every independent piece in the same message, so they
-   run in parallel; one call per message runs them one after another. A
+6. **Dispatch.** Start independent pieces concurrently within the host's
+   capacity. A
    dependent piece waits for its input and receives it as a pointer. Two
-   writers never share files: give each its own worktree
-   (`isolation: "worktree"`) or a disjoint set of files, and merge in one
-   place. Background subagents notify you when done; keep working rather
-   than polling.
+   writers never share files: give each its own worktree or a disjoint set
+   of files, and merge in one place. On Claude Code the Agent tool offers
+   `isolation: "worktree"`. Do other ready work while waiting for results.
 
 7. **Verify before you use a result.** You are the only gate: results
    merged unchecked compound each other's errors, while a central check
@@ -151,13 +149,13 @@ first two outweigh the third; otherwise do the work yourself.
 8. **Escalate a failed piece in this order**, re-running only what failed:
    1. give it a way to verify its own work (a test, a build, a script that
       calls the endpoint);
-   2. raise effort one level;
-   3. move to the next tier up, starting at a lower effort than the
+   2. raise effort one level if the host supports it;
+   3. move to the next available tier, starting at a lower effort than the
       smaller model used.
 
    Effort does not add knowledge or skill the model lacks; past `high`,
    one more level can cost as much as the next model up. To fix a piece,
-   resume the agent that did it (SendMessage keeps its context); to check
+   resume the agent that did it if the host supports follow-ups. To check
    a piece, start a fresh one, since the author cannot check itself.
 
 9. **Keep state outside your context on long runs.** With more than a
@@ -170,18 +168,17 @@ first two outweigh the third; otherwise do the work yourself.
 
 When the user is designing a setup rather than dispatching in this session
 (an application or API pipeline, agent definitions for a project, which
-model a step should use), read [references/models.md](references/models.md)
-for the models, prices, effort defaults, and compatibility facts, and
-[references/patterns.md](references/patterns.md) for the lead-and-workers,
-advisor, and model-switching patterns, the Claude Code settings, and how to
-measure a setup before adopting it.
+model a step should use), read [references/patterns.md](references/patterns.md)
+for patterns and how to measure a setup. Its configuration examples target
+Claude. For a Claude deployment, read [references/models.md](references/models.md)
+for prices, effort defaults, and compatibility. For another host, use its
+available model list and current provider documentation.
 
 ## Gotchas
 
-- **An omitted `model` inherits the session's model**, usually the most
-  expensive one, and silently undoes step 3. Name a tier on every
-  dispatch. The built-in `Explore` subagent also runs on the session's
-  model rather than always on the smallest one.
+- **Check which model the child actually receives.** On Claude Code, an
+  omitted `model` inherits the session model. Its built-in `Explore`
+  subagent also runs on the session model.
 - **Everything a subagent returns stays in your context** and is re-read on
   every later turn. A contract of a status plus a few lines, with long
   output in a file, keeps the main context for decisions.
@@ -210,7 +207,7 @@ measure a setup before adopting it.
 - **A model switch mid-conversation is not free.** The prompt cache belongs
   to the model that wrote it, so the first turn on a new model pays to
   cache the whole conversation, and a move down a tier loses the earlier
-  reasoning. Switch at a natural break, after `/compact` or with a short
+  reasoning. Switch at a natural break, after compaction or with a short
   written plan in a fresh session.
 
 ## Output format

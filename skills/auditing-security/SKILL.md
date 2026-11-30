@@ -24,6 +24,10 @@ metadata:
 
 Find vulnerabilities that violate a real trust boundary, then give owners the source evidence, safe reproduction, priority, and smallest effective fix. This is a defensive, source-first workflow. A candidate without a concrete affected principal, resource, or security outcome is not a confirmed finding.
 
+## Codex source review
+
+On Codex, review the supplied code and configuration as a defensive source review. Trace the relevant control, its caller and the affected resource. Record the source location, expected invariant, smallest correction and a regression check. A separate read-only reviewer can verify the source claim when delegation is available. Keep findings that require runtime evidence or lack the required independent review marked `needs_validation`. Dismiss suspicions contradicted by the source and give the reason. Return the review here or write the report the user requested. This completes the Codex workflow. The full audit workflow below is specific to Claude Code.
+
 ## Operating modes
 
 This skill is guidance by default. Loading it does not authorize the complete audit workflow or file creation.

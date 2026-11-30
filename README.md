@@ -59,17 +59,17 @@ from [cloudflare/security-audit-skill](https://github.com/cloudflare/security-au
 
 ```
 /plugin marketplace add ongtungduong/legion
-/plugin install legion@legion-dev
+/plugin install legion@legion-claude
 ```
 
 Or from a shell: `claude plugin marketplace add ongtungduong/legion`, then
-`claude plugin install legion@legion-dev`. Start a new session (or `/clear`):
+`claude plugin install legion@legion-claude`. Start a new session (or `/clear`):
 the skills appear as `legion:<name>`.
 
 ```bash
-claude plugin marketplace update legion-dev   # fetch the latest commit
-claude plugin update legion@legion-dev        # install it, then restart
-claude plugin uninstall legion@legion-dev
+claude plugin marketplace update legion-claude   # fetch the latest commit
+claude plugin update legion@legion-claude        # install it, then restart
+claude plugin uninstall legion@legion-claude
 claude --plugin-dir /path/to/legion           # try a local checkout
 ```
 

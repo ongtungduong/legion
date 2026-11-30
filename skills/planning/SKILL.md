@@ -74,15 +74,19 @@ depth.
 
 ## Workflow
 
+When a step calls for another Legion skill, load it before continuing.
+On Claude Code, call the Skill tool with the qualified name. On Codex,
+read and follow its installed `SKILL.md` at the location the session lists.
+
 **Gate: a settled direction comes first.** If what to do and why is still
 open (only a request such as "plan X" with no agreed goal, spec, or design),
-call the Skill tool with `legion:brainstorming` and plan only after the
+load `legion:brainstorming` and plan only after the
 direction is settled. A plan built on guessed intent pins every guess into
 tasks, owners, and dates. Make that call before you write any question to
 the user: a list of questions from here is your framing of the goal, while
 brainstorming asks one at a time in the user's words and settles the rest.
 If the work is a software, infrastructure, or data defect whose cause is
-unknown, call the Skill tool with `legion:debugging` first; a plan for a fix
+unknown, load `legion:debugging` first. A plan for a fix
 needs the cause.
 
 1. **Scope check and size.** If the work covers several independent streams,
@@ -197,8 +201,9 @@ needs the cause.
          countermeasure in the plan;
    - [ ] (unattended) the self-review lines in `references/unattended.md`.
 9. **Hand off.** Link the plan and ask the user to review it. Ask the
-   decisions only the user can make as one selection call (`AskUserQuestion`
-   in Claude Code, up to 4 questions; carry the rest): the low-value tail and
+   decisions only the user can make in one selection call, within the host's
+   limit (`AskUserQuestion` on Claude Code). Carry any overflow to the next
+   round. Include the low-value tail and
    each `Not doing` item (defer or keep), the pre-mortem questions, open
    facts from step 2, and the approval itself (approve, or change
    something). Each question stands alone, since the dialog may hide the
@@ -210,12 +215,12 @@ needs the cause.
    follows `references/unattended.md`.
 
    Do not start the work until the user has approved the plan. Then offer
-   how to carry it out: when agents will do the tasks, call the Skill tool
-   with `legion:orchestrating-subagents`, which takes the plan's tasks as
+   how to carry it out: when agents will do the tasks, load
+   `legion:orchestrating-subagents`, which takes the plan's tasks as
    its pieces and decides for each whether it runs inline or on a subagent,
    on which tier, and in which parallel group; for a task that builds or
    changes behavior in software, offer `legion:coding` for that
-   task. When a checkpoint later hits a replan trigger, update the plan
+   task and load it on acceptance. When a checkpoint later hits a replan trigger, update the plan
    deliberately: what changed, what moves, and the user's agreement.
 
 ## Gotchas

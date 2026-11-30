@@ -109,7 +109,7 @@ function taggedCopy(tag = true) {
 }
 
 function setVersion(root, version) {
-  for (const f of ['package.json', '.claude-plugin/plugin.json', '.claude-plugin/marketplace.json']) {
+  for (const f of ['package.json', '.claude-plugin/plugin.json', '.claude-plugin/marketplace.json', '.codex-plugin/plugin.json']) {
     edit(root, f, (t) => t.replace(/"version": "[^"]+"/, `"version": "${version}"`));
   }
 }
@@ -176,6 +176,20 @@ const DESC = 'Frobs widgets for the test fixture. Use when the user asks to frob
 const newSkill = (root, name, fm = [`name: ${name}`, `description: ${DESC}`, 'license: MIT'], body = '# Title\n') =>
   write(root, `skills/${name}/SKILL.md`, `---\n${fm.join('\n')}\n---\n${body}`);
 const quietCase = 'evals/plugin/creating-skills-stays-quiet-on-plan-request';
+const nativeManifest = '.codex-plugin/plugin.json';
+const nativeMarket = '.agents/plugins/marketplace.json';
+const promptPolicy = 'skills/optimizing-prompts/agents/openai.yaml';
+
+for (const file of [nativeManifest, nativeMarket]) {
+  test(`a change to ${file} alone needs a version bump`, () => {
+    const { root } = taggedCopy();
+    edit(root, file, (t) => `${t}\n`);
+    const { code, out } = run('validate.mjs', root);
+    assert.equal(code, 1, out);
+    assert.match(out, /bump the version/);
+    assert.ok(out.includes(file), out);
+  });
+}
 
 test('scaffold path supports quoted filenames and YAML comments', () => {
   const root = copyRepo();
@@ -219,6 +233,7 @@ const validateRules = [
   ['creation log inside skills/', (r) => write(r, 'skills/brainstorming/CREATION-LOG.md', '# x\n'), /CREATION-LOG\.md: skill-development material/],
   ['scenario file inside skills/',(r) => write(r, 'skills/brainstorming/a.scenario.md', '# x\n'), /a\.scenario\.md: skill-development material/],
   ['reference to an unknown legion skill', (r) => edit(r, 'README.md', (t) => `${t}\nSee legion:nope.\n`), /README\.md: reference "legion:nope" does not match any skill/],
+  ['Codex handoff to an unknown skill', (r) => edit(r, 'skills/brainstorming/SKILL.md', (t) => `${t}\nOn Codex, load \`legion:unknown-plan\` from its installed location.\n`), /brainstorming\/SKILL\.md: reference "legion:unknown-plan" does not match any skill/],
   ['broken link inside a skill', (r) => edit(r, 'skills/creating-skills/SKILL.md', (t) => `${t}\nSee [x](references/nope.md).\n`), /creating-skills\/SKILL\.md: broken link "references\/nope\.md"/],
   ['README missing', (r) => rm(r, 'README.md'), /README\.md is missing/],
   ['README skill table missing a skill', (r) => edit(r, 'README.md', (t) => t.replaceAll('`creating-skills`', 'skill creator')), /README\.md: skill table does not list `creating-skills`/],
@@ -227,6 +242,23 @@ const validateRules = [
   ['manifest with invalid JSON', (r) => edit(r, '.claude-plugin/plugin.json', (t) => t.slice(0, -3)), /\.claude-plugin\/plugin\.json: invalid JSON/],
   ['manifest versions differ', (r) => json(r, '.claude-plugin/plugin.json', (j) => ({ ...j, version: '0.0.1' })), /version mismatch: plugin\.json=0\.0\.1/],
   ['marketplace plugin name differs', (r) => json(r, '.claude-plugin/marketplace.json', (j) => ({ ...j, plugins: [{ ...j.plugins[0], name: 'other' }] })), /marketplace\.json plugin name differs from plugin\.json/],
+  ['native manifest missing', (r) => rm(r, nativeManifest), /\.codex-plugin\/plugin\.json: missing/],
+  ['native marketplace missing', (r) => rm(r, nativeMarket), /\.agents\/plugins\/marketplace\.json: missing/],
+  ['native version drift', (r) => json(r, nativeManifest, (j) => ({ ...j, version: '0.0.1' })), /version mismatch:.*\.codex-plugin\/plugin\.json=0\.0\.1/],
+  ['native plugin namespace', (r) => json(r, nativeManifest, (j) => ({ ...j, name: 'other' })), /\.codex-plugin\/plugin\.json: name must be legion/],
+  ['wrong shared skill path', (r) => json(r, nativeManifest, (j) => ({ ...j, skills: './other/' })), /\.codex-plugin\/plugin\.json: skills must be .\/skills\//],
+  ['native hooks omitted', (r) => json(r, nativeManifest, ({ hooks, ...manifest }) => manifest), /\.codex-plugin\/plugin\.json: hooks must be an explicit empty object/],
+  ['native hook registered', (r) => json(r, nativeManifest, (j) => ({ ...j, hooks: './hooks/hooks.json' })), /\.codex-plugin\/plugin\.json: hooks must be an explicit empty object/],
+  ['native hooks given as an array', (r) => json(r, nativeManifest, (j) => ({ ...j, hooks: [] })), /\.codex-plugin\/plugin\.json: hooks must be an explicit empty object/],
+  ['native marketplace namespace', (r) => json(r, nativeMarket, (j) => ({ ...j, name: 'legion-dev' })), /marketplace\.json: name must be legion-codex/],
+  ['duplicate native entries', (r) => json(r, nativeMarket, (j) => ({ ...j, plugins: [...j.plugins, ...j.plugins] })), /marketplace\.json: expected one plugin named legion/],
+  ['native marketplace entry name', (r) => json(r, nativeMarket, (j) => ({ ...j, plugins: [{ ...j.plugins[0], name: 'other' }] })), /marketplace\.json: expected one plugin named legion/],
+  ['native marketplace source type', (r) => json(r, nativeMarket, (j) => { j.plugins[0].source.source = 'url'; return j; }), /marketplace\.json: source must point to the local repository root/],
+  ['native marketplace source path', (r) => json(r, nativeMarket, (j) => { j.plugins[0].source.path = './other'; return j; }), /marketplace\.json: source must point to the local repository root/],
+  ['missing native user-only policy', (r) => rm(r, promptPolicy), /optimizing-prompts\/agents\/openai\.yaml:.*allow_implicit_invocation.*false/],
+  ['inverted native user-only policy', (r) => write(r, promptPolicy, 'policy:\n  allow_implicit_invocation: true\n'), /openai\.yaml:.*allow_implicit_invocation.*false/],
+  ['native user-only setting under another key', (r) => write(r, promptPolicy, 'interface:\n  allow_implicit_invocation: false\n'), /openai\.yaml:.*allow_implicit_invocation.*false/],
+  ['native user-only setting with string value', (r) => write(r, promptPolicy, 'policy:\n  allow_implicit_invocation: "false"\n'), /openai\.yaml:.*allow_implicit_invocation.*false/],
   ['hooks.json registers no hook', (r) => write(r, 'hooks/hooks.json', '{"hooks":{}}\n'), /hooks\/hooks\.json registers no hook/],
   // Behavioral eval cases (evals/plugin/).
   ['eval case without a prompt', (r) => rm(r, `${quietCase}/prompt.md`), /creating-skills-stays-quiet-on-plan-request: needs prompt\.md or case\.yaml/],

@@ -1,0 +1,12 @@
+{
+  "name": "legion-codex",
+  "interface": { "displayName": "Legion for Codex" },
+  "plugins": [
+    {
+      "name": "legion",
+      "source": { "source": "local", "path": "./" },
+      "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },
+      "category": "Developer Tools"
+    }
+  ]
+}

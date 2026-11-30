@@ -55,12 +55,14 @@ from step 2 and every pre-mortem question is answered now, or the tasks that
 depend on it move to `After the run`. So does every `Ask first` item in the
 source's Boundaries: settle it now (it becomes Always, Never, or a gate the
 user authorizes), or its tasks move to `After the run`; left as is, it is a
-question the doer will want to ask at night. Ask the irreversible steps as
-one multiSelect question (authorize which), since the selection call holds
-four questions.
+question the doer will want to ask at night. Ask which irreversible steps
+the user authorizes in one multi-select question, or as lettered options
+in text when the host lacks multi-select.
 
-After approval, say how the run starts: a fresh session that calls the
-Skill tool with `legion:orchestrating-subagents` on the plan's path, in a
+After approval, say how the run starts: in a fresh session, load
+`legion:orchestrating-subagents` and supply the approved plan's path.
+On Claude Code, call the Skill tool with that name. On Codex, read and
+follow its installed `SKILL.md` at the location the session lists. Use a
 permission mode that lets the tools the tasks need run without a prompt. A
 permission prompt is a question too: the first one stalls the run until
 morning.

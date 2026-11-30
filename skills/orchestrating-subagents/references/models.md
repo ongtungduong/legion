@@ -8,11 +8,23 @@ platform docs, and when this file and the docs disagree, the docs win.
 
 ## Contents
 
+- Claude Code dispatch tiers
 - Start here
 - Model by task
 - The four models
 - Trade-offs
 - Compatibility before migrating
+
+## Claude Code dispatch tiers
+
+Map each tier to the Agent tool's available models at dispatch time.
+
+| Tier | Claude Code model choice |
+|---|---|
+| `cheap` | `haiku` for checkable lookups |
+| `standard` | `sonnet` for well-scoped work |
+| `session` | Omit `model` to inherit the session model |
+| `top` | `opus` or the most capable model available, at least as capable as the session model |
 
 ## Start here
 
