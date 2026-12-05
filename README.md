@@ -143,8 +143,23 @@ without the `legion:` prefix, so invoke one as `/brainstorming`.
 - Antigravity cannot limit `optimizing-prompts` to explicit invocation, so it
   may start on its own.
 
-Other agents that `npx skills` supports (`-a <agent>`) should work the same
-way but are untested.
+**Codex users: do not add other agents with `npx skills`.** Some of them,
+OpenCode included, install into `~/.agents/skills/`, which Codex also reads,
+so every skill loads twice beside the `legion:` plugin skills. Point those agents at the Antigravity copy instead, if they can read
+an extra skills folder; other agents are untested.
+
+### OpenCode
+
+Install for Antigravity as above, then add its skills folder to
+`~/.config/opencode/opencode.json`:
+
+```json
+{ "skills": ["~/.gemini/config/skills"] }
+```
+
+One copy serves both hosts, and `npx skills update -g -y` updates it. If
+OpenCode does not expand `~`, use the absolute path. Untested on a live
+OpenCode install.
 
 **Upgrading from 2.x:** 3.0.0 removes `finding-skills` and the SessionStart hook;
 the subagent tier table now lives in `orchestrating-subagents`.
