@@ -38,12 +38,11 @@ Take an item on only after it has caused a real problem in a working session.
    ("six hats", "first principles") stay either way: routing is measured
    separately.
 6. **Trim descriptions near the 1024-character cap** (`brainstorming`,
-   `debugging`, `auditing-security`) only after item 1 gives real trigger rates,
+   `debugging`) only after item 1 gives real trigger rates,
    so a cut does not drop a phrase that fires the skill.
-8. **Diff `auditing-security` against upstream** (cloudflare
-   `security-audit-skill`, pinned at `c1c8a8c14710` in `THIRD_PARTY.md`) when
-   it tags a new release: the skill is a copy, so upstream fixes do not reach
-   it on their own.
+8. **Review upstream changes** with the [source checker](../upstream/README.md).
+   For the bundled Cloudflare audit, compare with the per-component revisions
+   in [THIRD_PARTY.md](../THIRD_PARTY.md) before adopting changes.
 
 ## Later
 

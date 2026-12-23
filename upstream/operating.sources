@@ -1,0 +1,27 @@
+# name           git-url                                                    skills-dir(s)                            reviewed-commit                          root-license
+clickhouse       https://github.com/ClickHouse/agent-skills.git             skills                                   2ffc33593fe04ea9325a8e537b3839f6ebb7ad11 Apache-2.0
+cloudflare       https://github.com/cloudflare/skills.git                   skills                                   632f781b4a1f889050af7dbf70e83375135ba1ad Apache-2.0
+docker           https://github.com/docker/skills.git                       skills                                   80c327c9d2303393b0604aa04a61bfe84bb0e739 Apache-2.0
+elastic          https://github.com/elastic/agent-skills.git                skills                                   73360597b91126b30626295178c943d6df685795 Apache-2.0
+grafana          https://github.com/grafana/skills.git                      skills                                   8fb72a527961f05e708f53d2a0500709e12d7970 Apache-2.0
+mariadb          https://github.com/MariaDB/skills.git                      .                                        ce24a3cf36a403dcb5f8a121cfb3609fb6ec88d3 MIT
+mongodb          https://github.com/mongodb/agent-skills.git                skills                                   8ac2ad547e92e29c2c4e4ceb692088a214e14967 Apache-2.0
+redis            https://github.com/redis/agent-skills.git                  skills                                   74708dab4b3f81a9845803c3f642a4f7d443af69 MIT
+security-audit   https://github.com/cloudflare/security-audit-skill.git     skills                                   ff8913ca900023b4b50b7d0db54fb9c321d7d29f MIT
+valkey           https://github.com/valkey-io/valkey-skills.git             skills                                   c7f563970ae4702d1c83c9da27ac8cdbca15fa7b BSD-3-Clause
+hashicorp        https://github.com/hashicorp/agent-skills.git              plugins/*/skills                         5e30fa5c867ba6777c37e4206babfd08049c396f MPL-2.0
+fluxcd           https://github.com/fluxcd/agent-skills.git                 skills                                   bfacb2947586145ce78a6e4197ebe2105f54489c Apache-2.0
+google           https://github.com/google/skills.git                       skills/cloud                             1e081a7ac3b3b7dcc75d368f6bdef2eb1ffebc89 Apache-2.0
+azure            https://github.com/microsoft/azure-skills.git              skills,.github/plugins/*/skills          0d4ddd407ee765b60b432b58b725ee0a7094e19e MIT
+aws              https://github.com/awslabs/agent-plugins.git               plugins/*/skills                         166915af63c9d3eb7e966c810845cb14e599eb3b Apache-2.0
+sentry           https://github.com/getsentry/sentry-agent-skills.git       skills                                   9f54eb021916a7cff2c04a9f4e4c1f9439f3202c Apache-2.0(README)
+kong             https://github.com/Kong/ai-marketplace.git                 plugins/*/skills                         210c971bb7b423118821f8d4189a60f4f98a07d6 MIT
+gitlab           https://gitlab.com/gitlab-org/ci-cd/gitlab-ci-skill.git    .                                        c3fb60fa982cf5db3510b8b65300a0f23a3c6e34 MIT
+aerospike        https://github.com/aerospike/agent-skills.git              skills                                   ada6b541aab7ff41ce974ed7045fa28448042372 Apache-2.0
+neo4j            https://github.com/neo4j/agent-skills.git                  .                                        a2e03cdfd21361e2e424555603d29ac894aaeb8f MIT
+milvus           https://github.com/zilliztech/milvus-skill.git             .                                        7553e6c2b5940aef0f4a1aacc40d956745af0ac5 Apache-2.0
+temporal         https://github.com/temporalio/skill-temporal-workertuning.git .                                        bd16e2f7049402bb7238b6215d8bdfe726eddf93 MIT
+victoriametrics  https://github.com/VictoriaMetrics/skills.git              plugins/*/skills                         e8b8e13b00b425036b74272f6906a5c3cd823991 Apache-2.0
+splunk           https://github.com/splunk/splunk-agent-skills.git          skills                                   0b73ff991dffaf4e47d3107afb250c22b9f2da0c Apache-2.0
+datadog          https://github.com/datadog-labs/agent-skills.git           dd-monitors,dd-logs,dd-apm,dd-agent-install-kubernetes,dd-docs d3eca44756f516b88c59badca368f2414f5159c4 MIT
+signoz           https://github.com/SigNoz/agent-skills.git                 plugins/*/skills                         f760bcfd4a41d5aba55ebbdc5cb2a8be7f2bea1d MIT

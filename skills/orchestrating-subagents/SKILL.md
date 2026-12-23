@@ -35,7 +35,7 @@ first two outweigh the third; otherwise do the work yourself.
    If a verdict requires an independent check, leave it unverified and
    report which check still needs another reviewer.
    A loaded skill that defines its own roles and tiers (such as
-   `legion:auditing-security`) governs its own subagents; this skill fills
+   the full security audit in `legion:operating`) governs its own subagents; this skill fills
    only what it leaves open.
 
 2. **Take the pieces, then decide what to delegate.**

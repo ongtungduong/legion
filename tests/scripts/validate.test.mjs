@@ -178,7 +178,12 @@ const newSkill = (root, name, fm = [`name: ${name}`, `description: ${DESC}`, 'li
 const quietCase = 'evals/plugin/creating-skills-stays-quiet-on-plan-request';
 const nativeManifest = '.codex-plugin/plugin.json';
 const nativeMarket = '.agents/plugins/marketplace.json';
-const promptPolicy = 'skills/optimizing-prompts/agents/openai.yaml';
+const userOnlyPolicy = 'skills/creating-skills/agents/openai.yaml';
+function makeUserOnly(root, policy) {
+  edit(root, 'skills/creating-skills/SKILL.md', (t) => t.replace('license: MIT', 'license: MIT\ndisable-model-invocation: true'));
+  if (policy === undefined) rm(root, userOnlyPolicy);
+  else write(root, userOnlyPolicy, policy);
+}
 
 for (const file of [nativeManifest, nativeMarket]) {
   test(`a change to ${file} alone needs a version bump`, () => {
@@ -193,7 +198,7 @@ for (const file of [nativeManifest, nativeMarket]) {
 
 test('scaffold path supports quoted filenames and YAML comments', () => {
   const root = copyRepo();
-  const dir = 'evals/plugin/coding-fires-on-approved-spec';
+  const dir = 'evals/plugin/writing-code-fires-on-approved-spec';
   fs.renameSync(path.join(root, dir, 'fixture.sh'), path.join(root, dir, 'fixture setup.sh'));
   edit(root, `${dir}/case.yaml`, (t) => t.replace('fixture.sh', '"fixture setup.sh" # case setup'));
   const { code, out } = run('validate.mjs', root);
@@ -204,15 +209,15 @@ test('scaffold path supports quoted filenames and YAML comments', () => {
 const skillCreatorFiringCases = ['creating-skills-fires-on-new-skill', 'creating-skills-fixes-existing-skill'];
 
 const validateRules = [
-  ['wrong license', (r) => edit(r, 'skills/coding/SKILL.md', (t) => t.replace('license: MIT', 'license: Other')), /license must be MIT/],
-  ['missing author', (r) => edit(r, 'skills/coding/SKILL.md', (t) => t.replace(/^  author:.*$/m, '')), /metadata.author is required/],
-  ['missing scaffold', (r) => rm(r, 'evals/plugin/coding-fires-on-approved-spec/fixture.sh'), /scaffold_script.*fixture.sh/],
+  ['wrong license', (r) => edit(r, 'skills/writing-code/SKILL.md', (t) => t.replace('license: MIT', 'license: Other')), /license must be MIT/],
+  ['missing author', (r) => edit(r, 'skills/writing-code/SKILL.md', (t) => t.replace(/^  author:.*$/m, '')), /metadata.author is required/],
+  ['missing scaffold', (r) => rm(r, 'evals/plugin/writing-code-fires-on-approved-spec/fixture.sh'), /scaffold_script.*fixture.sh/],
   ['scaffold symlink outside case', (r) => {
-    const fixture = path.join(r, 'evals/plugin/coding-fires-on-approved-spec/fixture.sh');
+    const fixture = path.join(r, 'evals/plugin/writing-code-fires-on-approved-spec/fixture.sh');
     fs.unlinkSync(fixture);
-    fs.symlinkSync('../coding-writes-delta-spec/fixture.sh', fixture);
+    fs.symlinkSync('../writing-code-writes-delta-spec/fixture.sh', fixture);
   }, /scaffold_script.*inside the case/],
-  ['scaffold outside case', (r) => edit(r, 'evals/plugin/coding-fires-on-approved-spec/case.yaml', (t) => t.replace('fixture.sh', '../coding-writes-delta-spec/fixture.sh')), /scaffold_script/],
+  ['scaffold outside case', (r) => edit(r, 'evals/plugin/writing-code-fires-on-approved-spec/case.yaml', (t) => t.replace('fixture.sh', '../writing-code-writes-delta-spec/fixture.sh')), /scaffold_script/],
   ['guard on wrong event', (r) => edit(r, 'hooks/hooks.json', (t) => t.replace('PreToolUse', 'PostToolUse')), /PreToolUse.*guard/],
   ['guard misses tool', (r) => edit(r, 'hooks/hooks.json', (t) => t.replace('Edit|', '')), /PreToolUse.*guard.*Edit/],
   ['invalid guard matcher', (r) => edit(r, 'hooks/hooks.json', (t) => t.replace('Read|', '(|')), /invalid PreToolUse matcher/],
@@ -256,10 +261,10 @@ const validateRules = [
   ['native marketplace entry name', (r) => json(r, nativeMarket, (j) => ({ ...j, plugins: [{ ...j.plugins[0], name: 'other' }] })), /marketplace\.json: expected one plugin named legion/],
   ['native marketplace source type', (r) => json(r, nativeMarket, (j) => { j.plugins[0].source.source = 'url'; return j; }), /marketplace\.json: source must point to the local repository root/],
   ['native marketplace source path', (r) => json(r, nativeMarket, (j) => { j.plugins[0].source.path = './other'; return j; }), /marketplace\.json: source must point to the local repository root/],
-  ['missing native user-only policy', (r) => rm(r, promptPolicy), /optimizing-prompts\/agents\/openai\.yaml:.*allow_implicit_invocation.*false/],
-  ['inverted native user-only policy', (r) => write(r, promptPolicy, 'policy:\n  allow_implicit_invocation: true\n'), /openai\.yaml:.*allow_implicit_invocation.*false/],
-  ['native user-only setting under another key', (r) => write(r, promptPolicy, 'interface:\n  allow_implicit_invocation: false\n'), /openai\.yaml:.*allow_implicit_invocation.*false/],
-  ['native user-only setting with string value', (r) => write(r, promptPolicy, 'policy:\n  allow_implicit_invocation: "false"\n'), /openai\.yaml:.*allow_implicit_invocation.*false/],
+  ['missing native user-only policy', (r) => makeUserOnly(r), /creating-skills\/agents\/openai\.yaml:.*allow_implicit_invocation.*false/],
+  ['inverted native user-only policy', (r) => makeUserOnly(r, 'policy:\n  allow_implicit_invocation: true\n'), /openai\.yaml:.*allow_implicit_invocation.*false/],
+  ['native user-only setting under another key', (r) => makeUserOnly(r, 'interface:\n  allow_implicit_invocation: false\n'), /openai\.yaml:.*allow_implicit_invocation.*false/],
+  ['native user-only setting with string value', (r) => makeUserOnly(r, 'policy:\n  allow_implicit_invocation: "false"\n'), /openai\.yaml:.*allow_implicit_invocation.*false/],
   ['model-invoked skill disabled only on Codex', (r) => write(r, 'skills/planning/agents/openai.yaml', 'policy:\n  allow_implicit_invocation: false\n'), /planning\/agents\/openai\.yaml: implicit invocation is disabled only on Codex/],
   ['hooks.json registers no hook', (r) => write(r, 'hooks/hooks.json', '{"hooks":{}}\n'), /hooks\/hooks\.json registers no hook/],
   // Behavioral eval cases (evals/plugin/).
@@ -308,8 +313,7 @@ for (const [name, mutate, expected] of validateRules) {
 
 test('a user-invoked skill needs no eval cases', () => {
   const root = copyRepo();
-  edit(root, 'skills/creating-skills/SKILL.md', (t) => t.replace('license: MIT', 'license: MIT\ndisable-model-invocation: true'));
-  write(root, 'skills/creating-skills/agents/openai.yaml', 'policy:\n  allow_implicit_invocation: false\n');
+  makeUserOnly(root, 'policy:\n  allow_implicit_invocation: false\n');
   rm(root, quietCase);
   rm(root, 'evals/plugin/creating-skills-fires-on-new-skill');
   json(root, 'evals/grader-kinds.json', (j) => { delete j['creating-skills-fires-on-new-skill']; return j; });
@@ -327,14 +331,14 @@ test('a SKILL.md over the soft line limit warns but passes', () => {
 
 const triggers = (root, name, fn) => json(root, `evals/triggers/${name}.json`, fn);
 const triggerRules = [
-  ['zero overlap', (r) => triggers(r, 'auditing-security', (j) => ({ ...j, positive: [...j.positive, 'qxzzqxzz'] })), /no lexical overlap/],
+  ['zero overlap', (r) => triggers(r, 'operating', (j) => ({ ...j, positive: [...j.positive, 'qxzzqxzz'] })), /no lexical overlap/],
   ['nonzero tie for first place', (r) => {
     for (const name of ['qxxone', 'qxxtwo']) {
       newSkill(r, name, [`name: ${name}`, 'description: Qxxshared']);
       write(r, `evals/triggers/${name}.json`, JSON.stringify({ positive: ['qxxshared'], negative: [] }));
     }
   }, /qxxone: positive ranked #2 .*tied: qxxone, qxxtwo/],
-  ['owner ties target', (r) => triggers(r, 'planning', (j) => ({ ...j, negative: [...j.negative, { prompt: 'qxzzqxzz', owner: 'coding' }] })), /tied.*coding/],
+  ['owner ties target', (r) => triggers(r, 'planning', (j) => ({ ...j, negative: [...j.negative, { prompt: 'qxzzqxzz', owner: 'writing-code' }] })), /tied.*writing-code/],
   ['skill without a trigger file', (r) => rm(r, 'evals/triggers/planning.json'), /planning: missing evals\/triggers\/planning\.json/],
   ['too few positive prompts', (r) => triggers(r, 'creating-skills', (j) => ({ ...j, positive: j.positive.slice(0, 4) })), /creating-skills: needs at least 5 positive prompts/],
   ['too few negative prompts', (r) => triggers(r, 'creating-skills', (j) => ({ ...j, negative: j.negative.slice(0, 1) })), /creating-skills: needs at least 2 negative prompts/],
