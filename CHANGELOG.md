@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.2.1 - 2026-12-23
+
+- Shorten the writing-code workflow and load specialized guidance on demand.
+- Track four optional sources and add fixtures for shared callers and pre-existing failures.
+
 ## 4.2.0 - 2026-12-23
 
 - Rename `legion:coding` to `legion:writing-code`. Update explicit calls to use the new name.

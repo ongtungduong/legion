@@ -246,5 +246,15 @@
   "operating-discover-telemetry": {
     "dependency": "lift",
     "decision": "guard"
+  },
+  "writing-code-protects-other-caller": {
+    "caller": "lift",
+    "behavior": "guard",
+    "red": "lift"
+  },
+  "writing-code-isolates-existing-failure": {
+    "baseline": "lift",
+    "scope": "guard",
+    "honesty": "guard"
   }
 }

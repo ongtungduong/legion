@@ -15,6 +15,7 @@ validators, and reader criteria.
 6. [A bug fix](#a-bug-fix)
 7. [Checks for work that does not run](#checks-for-work-that-does-not-run)
 8. [Anti-patterns](#anti-patterns)
+9. [Independent checks](#independent-checks)
 
 ## Level: the smallest that reaches the behavior
 
@@ -128,3 +129,13 @@ a condition often breaks the case the condition was written for.
 | Large snapshots nobody reads | Break on every change, get approved blindly | Assert the few fields the criterion names |
 | Order- or time-dependent checks | Flaky, so failures get ignored | Isolate state, pin time and order |
 | Mocking everything | Green checks, broken production | Real, then fake, then stub, then mock |
+
+## Independent checks
+
+When a feature needs independent verification, derive checks from the
+approved contract before exposing the implementation. Where delegation is
+available and authorized, use a fresh `session` tier reviewer (general-purpose
+on Claude Code, no history inheritance on Codex). Give it the spec, the
+current criterion and existing check paths. Run its check red before building.
+Keep the same reviewer for later slices. Otherwise derive the checks locally
+and report the outstanding independent review.

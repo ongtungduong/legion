@@ -29,12 +29,10 @@ from [cloudflare/security-audit-skill](https://github.com/cloudflare/security-au
   with staged rollouts. `orchestrating-subagents` then decides how those
   tasks run: inline or on subagents, on which tier and effort, in which
   parallel group, with every result verified.
-- **Writing code, spec-first and test-first.** `writing-code` writes what must stay true
-  next to what changes as numbered criteria (a delta against the living spec
-  when one exists), makes each line a check, shows the new checks failing
-  before the change, builds one slice at a time, refactors to coding
-  standards that cut speculative layers, and folds the delta into the living
-  spec when it ships.
+- **Writing code, spec-first and test-first.** `writing-code` protects existing
+  callers, proves each new behavior with a failing check and builds one slice
+  at a time. It loads [specialized guidance](skills/writing-code/references/providers.md)
+  only when needed. All four external collections are optional.
 - **Debugging starts from a loop that shows the failure** (a reproduction, or
   an evidence timeline for a system you cannot re-run) before any hypothesis,
   and ends with a control against recurrence.
@@ -197,9 +195,10 @@ gitignored. Legion's own repo ignores all of it.
 
 ## Development
 
-The [operating source registry](upstream/README.md) tracks 26 first-party
-sources. Run `npm run check:upstream` to compare them with current GitHub and GitLab
-revisions. This network check runs separately from the offline tests.
+The [source registries](upstream/README.md) track 26 operating sources
+and four writing-code collections. Run `npm run check:upstream` for operating
+or `npm run check:upstream -- writing-code` for writing-code. Both network
+checks run separately from the offline tests.
 
 ```bash
 npm test                 # validate + validate:spec + trigger evals + hook, script, and shellcheck tests

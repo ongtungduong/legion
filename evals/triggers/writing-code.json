@@ -9,7 +9,10 @@
     "Update the monthly sales query to also include refunds, and prove nothing else changed",
     "Refactor this module without changing its behavior",
     "Build this feature test-first: users can archive a note",
-    "Spec this change as an OpenSpec delta, then build it test-first"
+    "Spec this change as an OpenSpec delta, then build it test-first",
+    "Quick fix, no tests needed, make this function handle a missing name",
+    "Implement the known fix for zero retries and add regression tests",
+    "Support this format too without changing the existing behavior"
   ],
   "negative": [
     {
@@ -23,6 +26,10 @@
     {
       "prompt": "I want to add a reporting feature but I am not sure of the details yet, help me shape it",
       "owner": "brainstorming"
+    },
+    {
+      "prompt": "Verify the canary rollout after changing the gateway routes",
+      "owner": "operating"
     }
   ]
 }

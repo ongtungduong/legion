@@ -6,7 +6,7 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ROOT } from './lib/skills.mjs';
 
-const publishers = {
+const operating = {
   clickhouse: 'ClickHouse', cloudflare: 'cloudflare', docker: 'docker', elastic: 'elastic',
   grafana: 'grafana', mariadb: 'MariaDB', mongodb: 'mongodb', redis: 'redis',
   'security-audit': 'cloudflare', valkey: 'valkey-io', hashicorp: 'hashicorp',
@@ -16,13 +16,21 @@ const publishers = {
   fluxcd: 'fluxcd', google: 'google', azure: 'microsoft', aws: 'awslabs', sentry: 'getsentry',
 };
 
-export function registry(text) {
+const writing = {
+  superpowers: 'obra/superpowers', addyosmani: 'addyosmani/agent-skills',
+  mattpocock: 'mattpocock/skills', 'agent-rules-books': 'ciembor/agent-rules-books',
+};
+
+export function registry(text, skill = 'operating') {
+  if (skill !== 'operating' && skill !== 'writing-code') throw Error('Unknown source registry: ' + skill);
+  const publishers = skill === 'writing-code' ? writing : operating;
   const seen = new Set();
   const rows = text.split(/\r?\n/).filter(line => !/^\s*(#|$)/.test(line)).map(line => {
     const [name, url, roots, pin, license, extra] = line.trim().split(/\s+/);
-    const approved = name === 'gitlab'
-      ? url === 'https://gitlab.com/gitlab-org/ci-cd/gitlab-ci-skill.git'
-      : url?.match(/^https:\/\/github\.com\/([\w-]+)\/[\w.-]+\.git$/)?.[1] === publishers[name];
+    let approved;
+    if (skill === 'writing-code') approved = url === `https://github.com/${writing[name]}.git`;
+    else if (name === 'gitlab') approved = url === 'https://gitlab.com/gitlab-org/ci-cd/gitlab-ci-skill.git';
+    else approved = url?.match(/^https:\/\/github\.com\/([\w-]+)\/[\w.-]+\.git$/)?.[1] === publishers[name];
     if (!Object.hasOwn(publishers, name) || !approved ||
         seen.has(name) || !/^[a-f0-9]{40}$/.test(pin) || !license || extra) {
       throw Error('Invalid or duplicate source: ' + name);
@@ -128,11 +136,12 @@ function inspect(row, guide, cache) {
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const read = file => readFileSync(join(ROOT, file), 'utf8');
-  const guide = read('skills/operating/references/providers.md');
   const args = process.argv.slice(2);
-  if (args.length && (args.length !== 2 || args[0] !== '--cache')) throw Error('Usage: npm run check:upstream [-- --cache <bare-repos>]');
+  const skill = args[0] === 'writing-code' ? args.shift() : 'operating';
+  const guide = read(`skills/${skill}/references/providers.md`);
+  if (args.length && (args.length !== 2 || args[0] !== '--cache')) throw Error('Usage: npm run check:upstream [-- [writing-code] [--cache <bare-repos>]]');
   if (args.length) console.log('Offline comparison against local Git snapshots');
-  for (const row of registry(read('upstream/operating.sources'))) {
+  for (const row of registry(read(`upstream/${skill}.sources`), skill)) {
     try { inspect(row, guide, args[1]); }
     catch (error) { console.error(row.name, error.message); process.exitCode = 1; }
   }

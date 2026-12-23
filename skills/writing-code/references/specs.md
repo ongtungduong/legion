@@ -81,7 +81,10 @@ reader can apply it block by block:
   the old block with this one, so a partial copy silently deletes the
   scenarios left out.
 - **REMOVED Requirements**: the requirement's name, a `**Reason**` line, and
-  a `**Migration**` line saying what callers do instead.
+  a `**Migration**` line showing the replacement callers can use.
+  When retiring an accepted input form, remove its standalone requirement
+  here and record its rejection under the surviving validation rule.
+  This keeps both the migration and the new error behavior explicit.
 - **RENAMED Requirements**: `FROM:` and `TO:` lines, when only the name
   changes.
 
