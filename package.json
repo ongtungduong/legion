@@ -1,11 +1,12 @@
 {
   "name": "legion",
-  "version": "4.1.1",
+  "version": "4.2.0",
   "private": true,
   "description": "Legion: general-purpose and engineering skills plugin for Claude Code and Codex",
   "type": "module",
   "license": "MIT",
   "scripts": {
+    "check:upstream": "node scripts/check-operating-sources.mjs",
     "validate": "node scripts/validate.mjs",
     "validate:spec": "node scripts/validate-spec.mjs",
     "evals:triggers": "node scripts/trigger-evals.mjs",

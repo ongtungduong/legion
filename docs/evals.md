@@ -1,6 +1,6 @@
 # Behavioral evals
 
-Cases live in `evals/plugin/` (46; `prompt.md` plus `graders/`, and `case.yaml`
+Cases live in `evals/plugin/` (66; `prompt.md` plus `graders/`, and `case.yaml`
 plus `fixture.sh` for a case that scaffolds a project). Each skill has a firing
 case, a stays-quiet case, and cases whose lift graders measure what the skill
 is for: the reply asks for the purpose before proposing a format
@@ -85,14 +85,14 @@ claude plugin eval . --no-publish --model sonnet --judge-model sonnet --scaffold
 `--threshold 0.66` because the CLI compares 2/3 = 0.6667 with 0.67 and fails it;
 `-j 3` because concurrency defaults to 1; `--judge-model sonnet` because the
 default judge is haiku, which the CLI's own authoring guide calls too small for
-rubric graders; `--scaffold` because nine cases build their workspace from a
+rubric graders; `--scaffold` because 16 cases build their workspace from a
 `fixture.sh` this repo wrote; `--allow-tools Write Edit` so the cases that list
 those tools can use them (the scaffolds run in a temp directory), and the two
-`Bash` patterns so `coding-fires-on-approved-spec`, `coding-slices-feature-spec`, and `coding-pins-before-refactor` can run
+`Bash` patterns so `writing-code-fires-on-approved-spec`, `writing-code-slices-feature-spec`, and `writing-code-pins-before-refactor` can run
 their tests. The CLI refuses every run that grants `Bash` when it cannot read a
 credentials file it must exclude from the sandbox (`EACCES`); on such a machine
-run that case alone, or drop the `Bash` patterns and read its graders as not run. The run is 46
-cases x 3 runs x 2 arms = 276 agent runs plus the judges; a hit ceiling exits 2
+run that case alone, or drop the `Bash` patterns and read its graders as not run. The run is 66
+cases x 3 runs x 2 arms = 396 agent runs plus the judges; a hit ceiling exits 2
 with partial results, so re-run the missing cases with `--case`. Run it as one line. At 3 runs one run
 moves a score by 0.33: treat a lone +0.33 as noise and re-run at 5. Record the
 model, Claude Code version, and cost for every run.
@@ -111,19 +111,59 @@ whole plugin, so a positive delta does not show that one quoted line is the caus
 confirm a cut by ablation first.
 
 
+## Operating checks
+
+See the [December comparison](../evals/summaries/2026-12-23-operating.md) for measured routing, task outcomes and token use.
+
+The seven `operating-discover-*` cases put evidence in local files. Each
+case scores discovery and the resulting decision separately. The prompt
+asks for advice only. No live service or write permission is needed.
+
+```bash
+claude plugin eval . --case 'operating-discover-*' --scaffold --no-publish --runs 3 --model sonnet --judge-model sonnet --ablation with-without
+```
+
+Compare three arms on identical snapshots and fresh sessions.
+
+| Arm | Setup | Evidence |
+|---|---|---|
+| Baseline | No plugin | What the model already does |
+| Automatic | Plugin enabled, original prompt | Skill call or installed file read, plus task outcome |
+| Explicit | Same plugin, prepend “Use the Skill tool to invoke legion:operating.” on Claude or “Use the installed legion:operating skill.” on Codex | Verify the invocation before attributing the outcome to the instructions |
+
+For the explicit Claude arm, edit only the prompt body in a disposable copy
+under `.legion/runs/`. Use `--ablation none`. Compare individual outcome
+graders across modes. The CLI can include routing in the score of a
+single-arm run. For description experiments, change only the description,
+rerun lexical checks and include `operating-stays-quiet-on-backup-failure`
+separately with the original prompt.
+
+On Codex, install each variant into a separate profile as described below.
+Run each fixture with Bash in an empty directory outside the checkout, then
+use the body of its prompt in a read-only `codex exec --ephemeral --json`
+session there. Check the completed read against the installed plugin path.
+Keep project instructions identical unless testing them as a separate arm.
+
+Record versions, model, effort, outcome, tool calls and input tokens
+including cached input. Count a Codex tool call once, excluding nested
+command events. On Claude, use `--keep-temp` for synthetic cases to read
+the trace, count assistant tool-use blocks and sum regular, cache creation
+and cache read input tokens from the result. Keep raw traces local.
+Treat a correct automatic answer without a skill read as an unassisted
+success in the enabled arm. For simple inventory, either route is fine
+when the answer is exact and no extra references are read.
+
 ## Native Codex verification
 
 Use a disposable Codex profile and a fixture directory outside the Legion
 checkout. Register the checkout as a marketplace, install
 `legion@legion-codex`, and start a fresh session. Check the source paths for
-all eight installed skills and the registered hooks. An imported copy with
+all seven installed skills and the registered hooks. An imported copy with
 the same skill names can mask a packaging error.
 
 Run one task per skill on the installed version. For a cross-skill handoff,
 capture the approval turn, the subsequent read of the installed planning
-instructions, and the resulting plan. For explicit-only invocation, exercise
-an explicit request, an override of the target host, and an ordinary editing
-request. For delegation, check the actual child context and independent
+instructions, and the resulting plan. For delegation, check the actual child context and independent
 verification. Record the host and plugin versions, model, observed result and
 any interrupted runs. Run Claude regressions separately on shared behavior.
 

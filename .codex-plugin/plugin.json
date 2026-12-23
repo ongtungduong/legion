@@ -1,7 +1,7 @@
 {
   "name": "legion",
-  "version": "4.1.1",
-  "description": "Eight shared skills for planning, engineering and independent review.",
+  "version": "4.2.0",
+  "description": "Seven skills for planning, writing code, debugging, operations and security.",
   "author": {
     "name": "Ông Tùng Dương"
   },
@@ -10,7 +10,7 @@
   "hooks": {},
   "interface": {
     "displayName": "Legion",
-    "shortDescription": "Brainstorm, plan and carry out work with eight skills",
+    "shortDescription": "Brainstorm, plan and carry out work with seven skills",
     "category": "Developer Tools"
   }
 }

@@ -1,5 +1,15 @@
 # Changelog
 
+## 4.2.0 - 2026-12-23
+
+- Rename `legion:coding` to `legion:writing-code`. Update explicit calls to use the new name.
+- Remove `legion:optimizing-prompts`.
+- Move the bundled Cloudflare security audit from `legion:auditing-security` into `legion:operating`. Use the new name for explicit calls.
+- Add `operating` for maintenance of live systems with optional first-party skills from 25 collections and the bundled audit.
+- Track 26 upstream repositories, check for changes on demand and verify final audit fingerprints against coverage records.
+- Add gateway, identity, delivery, streaming, GitOps, observability and recovery guidance and Sentry evidence checks in `debugging`.
+- Add seven operating scenarios with hidden dependencies and compare automatic and explicit invocation on Claude Code and Codex.
+
 ## 4.1.1 - 2026-11-30
 
 - The Claude Code guard distinguishes search patterns from files passed to

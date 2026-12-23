@@ -1,0 +1,51 @@
+{
+  "positive": [
+    "Free 8 GB of disk space on the production server",
+    "Can I safely prune the unused build cache on this shared builder?",
+    "Rotate the credentials for the nightly importer",
+    "Scale checkout to six replicas until tomorrow",
+    "Restore yesterday's database backup into an isolated environment",
+    "Inventory resources before we decommission this cluster",
+    "Reconcile drift between live infrastructure and Terraform state",
+    "Security audit this codebase and write the report",
+    "Find security vulnerabilities in ./src",
+    "Pen-test the code of our API service, output to ~/audits/api",
+    "Is this endpoint exploitable? It builds the SQL query from the id parameter",
+    "Review this OAuth callback handler for auth bypass and CSRF",
+    "A scanner flagged SSRF in the image proxy, triage it and rate the severity",
+    "Check our LLM agent's tool calls for prompt injection",
+    "Run another security audit to cover the gaps from the last run",
+    "Verify GitOps reconciliation after scaling our Kubernetes cluster",
+    "Check telemetry freshness before closing the maintenance window",
+    "Prepare an incident handoff for the next shift",
+    "Update the alert rules and preview notification routing",
+    "Check the RKE2 cluster before server maintenance",
+    "Verify that the gateway route sends traffic to the new service",
+    "Rotate the database credentials synced from Vault by External Secrets",
+    "Can we promote this canary rollout if the metrics query has no samples?",
+    "Replay Kafka events for just the delayed consumer group",
+    "Check worker queues before scaling the Temporal fleet"
+  ],
+  "negative": [
+    {
+      "prompt": "The nightly backup job stopped working, find the root cause of the failure",
+      "owner": "debugging"
+    },
+    {
+      "prompt": "Implement a new feature to export the inventory as CSV and add tests",
+      "owner": "writing-code"
+    },
+    {
+      "prompt": "The login endpoint returns 500 since yesterday's deploy, find out why",
+      "owner": "debugging"
+    },
+    {
+      "prompt": "Add input validation to the signup form, tests first",
+      "owner": "writing-code"
+    },
+    {
+      "prompt": "Write the step-by-step plan to roll out the new authentication service",
+      "owner": "planning"
+    }
+  ]
+}

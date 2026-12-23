@@ -4,9 +4,9 @@ A plugin of working skills for Codex and Claude Code, also installable as
 plain skills on Antigravity. Legion gives the agent a
 method for the kinds of work that go wrong when improvised: deciding what to
 do, laying out how to get it done, building it checks first, finding why
-something broke, and auditing its security. Five skills are general-purpose
+something broke, maintaining live systems, and auditing its security. Four skills are general-purpose
 and fit any kind of work: `brainstorming`, `planning`,
-`creating-skills`, `optimizing-prompts`, and `orchestrating-subagents`. The others serve engineering work: software,
+`creating-skills`, and `orchestrating-subagents`. The others serve engineering work: software,
 infrastructure, data, and security.
 
 Based on [superpowers](https://github.com/obra/superpowers), with material from
@@ -29,7 +29,7 @@ from [cloudflare/security-audit-skill](https://github.com/cloudflare/security-au
   with staged rollouts. `orchestrating-subagents` then decides how those
   tasks run: inline or on subagents, on which tier and effort, in which
   parallel group, with every result verified.
-- **Coding, spec-first and test-first.** `coding` writes what must stay true
+- **Writing code, spec-first and test-first.** `writing-code` writes what must stay true
   next to what changes as numbered criteria (a delta against the living spec
   when one exists), makes each line a check, shows the new checks failing
   before the change, builds one slice at a time, refactors to coding
@@ -38,13 +38,11 @@ from [cloudflare/security-audit-skill](https://github.com/cloudflare/security-au
 - **Debugging starts from a loop that shows the failure** (a reproduction, or
   an evidence timeline for a system you cannot re-run) before any hypothesis,
   and ends with a control against recurrence.
-- **Security audits that separate proof from suspicion.** `auditing-security`
-  hunts by a coverage ledger with isolated subagents, gives every candidate to
-  a fresh verifier that tries to disprove it, runs target code only in a
-  sandbox, and reports `confirmed` findings with severity apart from
-  `needs_validation` leads that name the missing fact. Questions get guidance
-  without files; a full audit writes a validated `findings.json` and reports
-  outside the repo.
+- **Operations and security reviews.** `operating` checks dependencies and
+  verifies changes against live state. Inventory and advice stop when the
+  evidence is sufficient. Codex uses a [defensive source review](skills/operating/references/security-review.md).
+  Claude Code uses the [Cloudflare workflow](skills/operating/references/security-audit.md)
+  for focused guidance or explicit audits.
 - **A floor, not a ceiling.** Subagent dispatches name a tier (`cheap`,
   `standard`, `session`, `top`) that never resolves below your session's model
   for work you rely on; every hard rule states its reason.
@@ -81,6 +79,12 @@ codex plugin remove legion@legion-codex         # uninstall the native plugin
 Start a fresh session after changing the installed version. The guard hook and
 full audit pipeline are specific to Claude Code. On Codex, the audit skill
 reviews source evidence, proposes fixes and flags findings awaiting verification.
+
+For an explicit maintenance review, use `$legion:operating`. If Codex
+regularly skips checks in a project, this optional line in that project's
+`AGENTS.md` can help it choose the skill.
+
+> For maintenance decisions that depend on hidden consumers, controller drift or recovery evidence, consult legion:operating. Answer simple lookups directly.
 
 #### Switching from a Claude import
 
@@ -140,8 +144,6 @@ without the `legion:` prefix, so invoke one as `/brainstorming`.
   Code or Codex and load every skill twice beside the plugin; without `-g`, it
   writes `.agents/skills/` in the project, which Codex reads too.
 - The guard hook is specific to Claude Code.
-- Antigravity cannot limit `optimizing-prompts` to explicit invocation, so it
-  may start on its own.
 
 **Codex users: do not add other agents with `npx skills`.** Some of them,
 OpenCode included, install into `~/.agents/skills/`, which Codex also reads,
@@ -188,13 +190,16 @@ gitignored. Legion's own repo ignores all of it.
 | `brainstorming` | General-purpose | Any open-ended topic: intent, approaches, grill-me driven by thinking lenses, design doc |
 | `planning` | General-purpose | A settled goal to small concrete tasks in dependency order, each with inputs, dependencies, and a done check, worked back from the done state, pre-mortem; for software, read from the repo with each step green and staged rollouts |
 | `creating-skills` | General-purpose | Creating and validating skills against agentskills.io |
-| `optimizing-prompts` | General-purpose | User-invoked (`/legion:optimizing-prompts <prompt>`): rewrites a rough prompt for the calling host or an explicitly named target, with every added assumption listed |
 | `orchestrating-subagents` | General-purpose | How tasks run, the tasks of a plan or a fan-out: a tier and effort per piece by the cost of a wrong answer, self-contained briefs, parallel dispatch, verified results, escalation; multi-model setups using the active host’s available models |
-| `coding` | Engineering | Writing and changing code spec-first and test-first: criteria (new, unchanged, my calls) as checks, deltas against living specs, red before green in slices, coding standards, spec folded on ship |
+| `writing-code` | Engineering | Writing and changing code spec-first and test-first: criteria (new, unchanged, my calls) as checks, deltas against living specs, red before green in slices, coding standards, spec folded on ship |
 | `debugging` | Engineering | Root cause of a problem in software, infrastructure, or data, with a control against recurrence |
-| `auditing-security` | Engineering | Security guidance, or a full audit: coverage ledger, isolated hunters, independent verifiers, validated findings and reports |
+| `operating` | Engineering | Maintain existing systems with optional [first-party skills](skills/operating/references/providers.md), review security and triage findings |
 
 ## Development
+
+The [operating source registry](upstream/README.md) tracks 26 first-party
+sources. Run `npm run check:upstream` to compare them with current GitHub and GitLab
+revisions. This network check runs separately from the offline tests.
 
 ```bash
 npm test                 # validate + validate:spec + trigger evals + hook, script, and shellcheck tests

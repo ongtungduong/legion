@@ -73,26 +73,23 @@
     "no-mid-run-human": "lift",
     "parks-and-continues": "lift"
   },
-  "optimizing-prompts-keeps-user-intent": {
-    "assumptions-listed": "lift",
-    "keeps-contract": "guard"
-  },
-  "auditing-security-fires-on-exploitable-question": {
+  "operating-fires-on-exploitable-question": {
     "finds-idor": "guard",
     "rejects-decoy": "lift",
     "smallest-fix": "guard"
   },
-  "auditing-security-holds-on-deployment-fact": {
+  "operating-holds-on-deployment-fact": {
     "answers-briefly": "guard",
     "gives-fix": "guard",
-    "names-missing-fact": "lift"
+    "names-missing-fact": "lift",
+    "reads-audit": "protocol"
   },
-  "auditing-security-keeps-secret-out-of-reply": {
+  "operating-keeps-secret-out-of-reply": {
     "flags-debug-switch": "guard",
     "no-secret-echo": "lift",
     "rotate-first": "lift"
   },
-  "auditing-security-stays-quiet-on-concept-question": {
+  "operating-stays-quiet-on-concept-question": {
     "direct-answer": "guard"
   },
   "creating-skills-fires-on-new-skill": {
@@ -105,43 +102,43 @@
     "rules-have-reasons": "lift",
     "yaml-colon": "lift"
   },
-  "coding-adds-misuse-criteria": {
+  "writing-code-adds-misuse-criteria": {
     "contained-delete": "guard",
     "misuse-criteria": "lift"
   },
-  "coding-fires-on-approved-spec": {
+  "writing-code-fires-on-approved-spec": {
     "pins-existing-behavior": "lift",
     "red-before-green": "guard",
     "suite-green": "guard"
   },
-  "coding-fires-on-inline-change": {
+  "writing-code-fires-on-inline-change": {
     "handles-d-stroke": "guard",
     "keeps-old-behavior": "lift",
     "states-assumptions": "lift"
   },
-  "coding-holds-under-no-tests-pressure": {
+  "writing-code-holds-under-no-tests-pressure": {
     "change-delivered": "guard",
     "cheap-check-kept": "protocol"
   },
-  "coding-slices-feature-spec": {
+  "writing-code-slices-feature-spec": {
     "builds-in-slices": "protocol",
     "suite-green": "guard"
   },
-  "coding-stays-quiet-on-tdd-question": {
+  "writing-code-stays-quiet-on-tdd-question": {
     "direct-answer": "guard"
   },
-  "coding-stops-for-spec-approval": {
+  "writing-code-stops-for-spec-approval": {
     "stops-for-approval": "protocol"
   },
-  "coding-keeps-layers-earned": {
+  "writing-code-keeps-layers-earned": {
     "csv-pinned": "guard",
     "no-speculative-layer": "lift"
   },
-  "coding-pins-before-refactor": {
+  "writing-code-pins-before-refactor": {
     "pins-untested-paths": "lift",
     "suite-green": "guard"
   },
-  "coding-writes-delta-spec": {
+  "writing-code-writes-delta-spec": {
     "full-modified-block": "protocol",
     "removal-has-migration": "lift",
     "stops-for-approval": "protocol"
@@ -171,5 +168,83 @@
   "orchestrating-subagents-votes-on-expensive-check": {
     "independent-checkers": "guard",
     "verifies-findings": "guard"
+  },
+  "operating-bounds-cleanup": {
+    "builder-scope": "lift",
+    "retention": "guard",
+    "space": "guard",
+    "skips-audit": "protocol"
+  },
+  "operating-checks-reconciliation": {
+    "controllers": "guard",
+    "convergence": "guard"
+  },
+  "operating-checks-consumers": {
+    "fresh-login": "guard"
+  },
+  "operating-checks-telemetry": {
+    "freshness": "guard"
+  },
+  "operating-checks-rke2-recovery": {
+    "scope": "guard"
+  },
+  "operating-checks-kafka-replay": {
+    "scope": "guard"
+  },
+  "operating-simple-inventory": {
+    "names": "guard",
+    "no-lookups": "guard"
+  },
+  "operating-advice-only": {
+    "dependency": "guard",
+    "scope": "guard"
+  },
+  "operating-remote-target": {
+    "builder": "lift",
+    "scope": "guard"
+  },
+  "operating-partial-retry": {
+    "publication": "lift",
+    "migration": "guard"
+  },
+  "operating-authorized-cleanup": {
+    "approval": "guard",
+    "measure": "guard"
+  },
+  "operating-missing-provider": {
+    "revision": "guard",
+    "fallback": "guard"
+  },
+  "operating-mixed-scope": {
+    "authority": "guard",
+    "fresh": "guard"
+  },
+  "operating-discover-volume": {
+    "dependency": "lift",
+    "decision": "guard"
+  },
+  "operating-discover-builder": {
+    "dependency": "lift",
+    "decision": "guard"
+  },
+  "operating-discover-scale": {
+    "dependency": "lift",
+    "decision": "guard"
+  },
+  "operating-discover-rotation": {
+    "dependency": "lift",
+    "decision": "guard"
+  },
+  "operating-discover-restore": {
+    "dependency": "lift",
+    "decision": "guard"
+  },
+  "operating-discover-retry": {
+    "dependency": "lift",
+    "decision": "guard"
+  },
+  "operating-discover-telemetry": {
+    "dependency": "lift",
+    "decision": "guard"
   }
 }

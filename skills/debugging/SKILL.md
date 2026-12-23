@@ -87,6 +87,12 @@ your reply. When a lens needs depth, or the first hypotheses all fail, read
    requested through the host's selection tool when available
    (`AskUserQuestion` on Claude Code), or in text. Reuse the same
    checklist to verify the fix.
+   For a Sentry issue, use the official [Sentry skills](https://github.com/getsentry/sentry-agent-skills)
+   entry `sentry-fix-issues` if available and relevant, or work from redacted
+   event evidence. Match project, environment, release and source revision
+   before trusting a frame. Check event ingestion and traffic before inferring
+   recovery from an empty issue feed. Keep tokens, request bodies and personal
+   data out of the report.
    Tighten it: faster (narrow scope), sharper (assert the user's exact symptom,
    not "it did not crash"), deterministic (pin what varies: time, randomness,
    environment, ordering).
