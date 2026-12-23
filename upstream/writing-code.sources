@@ -1,0 +1,5 @@
+# name git-url reviewed-skill-roots reviewed-commit root-license
+superpowers https://github.com/obra/superpowers.git skills/test-driven-development,skills/verification-before-completion 22f0b463e7a5e579904dd6211a520321035526f7 MIT
+addyosmani https://github.com/addyosmani/agent-skills.git skills/spec-driven-development,skills/incremental-implementation,skills/test-driven-development e997ac5b9a74eab332d5e9793bb38a38c8cfdd74 MIT
+mattpocock https://github.com/mattpocock/skills.git skills/engineering/tdd,skills/engineering/implement-spec d65391149dbb5fe76478e76fa8d5122b2aa5a70e MIT
+agent-rules-books https://github.com/ciembor/agent-rules-books.git working-effectively-with-legacy-code,a-philosophy-of-software-design,refactoring 893a88a6fce3a80c565bf39ac65021b43a8b2990 MIT

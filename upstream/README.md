@@ -1,4 +1,12 @@
-# Operating sources
+# Skill sources
+
+[writing-code.sources](writing-code.sources) pins the ten skills used by the
+[writing-code guide](../skills/writing-code/references/providers.md).
+Run `npm run check:upstream -- writing-code` to compare just their trees and
+license evidence, or append `--cache <bare-repos>` for local snapshots.
+A source update never changes an installed skill automatically.
+
+## Operating sources
 
 [operating.sources](operating.sources) records the approved GitHub and GitLab repositories,
 published roots, reviewed commits and root license declarations. The

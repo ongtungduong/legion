@@ -40,3 +40,18 @@ test('report changes by declared name and detect stale hints', () => {
   assert.match(changes([a], [{ ...a, name: 'changed' }], []).join(' '), /actual.*changed/);
   assert.match(changes([a], [], []).join(' '), /removed/);
 });
+
+test('writing-code routes only to reviewed sources and keeps both registries separate', () => {
+  const source = read('upstream/writing-code.sources');
+  const rows = registry(source, 'writing-code');
+  assert.equal(rows.length, 4);
+  const guide = read('skills/writing-code/references/providers.md');
+  for (const row of rows) {
+    assert.deepEqual(hints(guide, row).sort(), row.roots.map(root => root.split('/').at(-1)).sort());
+  }
+  assert.throws(() => registry(manifest, 'unknown'));
+  assert.throws(() => registry(source));
+  assert.throws(() => registry(manifest, 'writing-code'));
+  assert.throws(() => registry(source.replace('obra/superpowers', 'obra/other'), 'writing-code'));
+  assert.throws(() => registry(source.replace('mattpocock/skills', 'someone/skills'), 'writing-code'));
+});

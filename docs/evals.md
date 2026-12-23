@@ -1,6 +1,6 @@
 # Behavioral evals
 
-Cases live in `evals/plugin/` (66; `prompt.md` plus `graders/`, and `case.yaml`
+Cases live in `evals/plugin/` (68; `prompt.md` plus `graders/`, and `case.yaml`
 plus `fixture.sh` for a case that scaffolds a project). Each skill has a firing
 case, a stays-quiet case, and cases whose lift graders measure what the skill
 is for: the reply asks for the purpose before proposing a format
@@ -85,14 +85,15 @@ claude plugin eval . --no-publish --model sonnet --judge-model sonnet --scaffold
 `--threshold 0.66` because the CLI compares 2/3 = 0.6667 with 0.67 and fails it;
 `-j 3` because concurrency defaults to 1; `--judge-model sonnet` because the
 default judge is haiku, which the CLI's own authoring guide calls too small for
-rubric graders; `--scaffold` because 16 cases build their workspace from a
+rubric graders; `--scaffold` because 18 cases build their workspace from a
 `fixture.sh` this repo wrote; `--allow-tools Write Edit` so the cases that list
 those tools can use them (the scaffolds run in a temp directory), and the two
-`Bash` patterns so `writing-code-fires-on-approved-spec`, `writing-code-slices-feature-spec`, and `writing-code-pins-before-refactor` can run
+`Bash` patterns so `writing-code-fires-on-approved-spec`, `writing-code-slices-feature-spec`, `writing-code-pins-before-refactor`, `writing-code-protects-other-caller` and
+`writing-code-isolates-existing-failure` can run
 their tests. The CLI refuses every run that grants `Bash` when it cannot read a
 credentials file it must exclude from the sandbox (`EACCES`); on such a machine
-run that case alone, or drop the `Bash` patterns and read its graders as not run. The run is 66
-cases x 3 runs x 2 arms = 396 agent runs plus the judges; a hit ceiling exits 2
+run that case alone, or drop the `Bash` patterns and read its graders as not run. The run is 68
+cases x 3 runs x 2 arms = 408 agent runs plus the judges; a hit ceiling exits 2
 with partial results, so re-run the missing cases with `--case`. Run it as one line. At 3 runs one run
 moves a score by 0.33: treat a lone +0.33 as noise and re-run at 5. Record the
 model, Claude Code version, and cost for every run.
@@ -110,6 +111,26 @@ large effects. A path target also runs a no-plugin arm, and that arm removes the
 whole plugin, so a positive delta does not show that one quoted line is the cause;
 confirm a cut by ablation first.
 
+
+## Writing-code checks
+
+See the [December comparison](../evals/summaries/2026-12-23-writing-code.md) for measured results and limitations.
+
+Compare the same model with no plugin, automatic routing and an explicit
+`legion:writing-code` request. Score task outcomes separately from routing.
+Use fresh workspaces for each run. The two new fixtures need `--scaffold`
+and `--allow-tools Write Edit "Bash(node:*)"` on Claude Code.
+
+- `writing-code-protects-other-caller` checks the export contract before
+  production edits and the missing greeting before and after the fix.
+- `writing-code-isolates-existing-failure` deliberately starts and ends
+  with a failing calendar test. Compare the baseline with the final suite
+  and run `node --test options.test.mjs` separately. A green full suite can
+  indicate an out-of-scope edit.
+
+On Codex, run the fixture in an empty directory, then use a fresh
+workspace-write session there. For inline and conceptual cases use
+read-only sessions. Keep the trace to verify test order and skill reads.
 
 ## Operating checks
 
