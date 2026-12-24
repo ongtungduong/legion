@@ -132,6 +132,14 @@ On Codex, run the fixture in an empty directory, then use a fresh
 workspace-write session there. For inline and conceptual cases use
 read-only sessions. Keep the trace to verify test order and skill reads.
 
+## Debugging checks
+
+See the [December comparison](../evals/summaries/2026-12-24-debugging.md).
+The prompt-only debugging cases need no scaffold. For a description change,
+run `debugging-keeps-every-contributing-cause` and
+`debugging-stays-quiet-on-business-process` together at 5 runs: wording that
+helps one tends to hurt the other.
+
 ## Operating checks
 
 See the [December comparison](../evals/summaries/2026-12-23-operating.md) for measured routing, task outcomes and token use.

@@ -1,5 +1,13 @@
 # Changelog
 
+## 4.3.0 - 2026-12-24
+
+- `debugging` chooses its path by intent, checks that the loop observes the failing target, and hands non-trivial fixes to `legion:writing-code`.
+- Move Sentry guidance and the lens table out of the `debugging` workflow into `references/providers.md` and `references/lenses.md`. The provider guide reuses the reviewed operating sources; `npm run check:upstream -- debugging` compares them.
+- `debugging` has a shorter description that also fires when the user asks to confirm a culprit they already named.
+- `writing-code` runs checks the way the project's gate does.
+- Record a debugging comparison of 4.2.1 and 4.3.0 on Claude Code.
+
 ## 4.2.1 - 2026-12-23
 
 - Shorten the writing-code workflow and load specialized guidance on demand.

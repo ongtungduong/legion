@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { registry, matches, changes, hints } from '../../scripts/check-operating-sources.mjs';
+import { registry, matches, changes, hints, subset } from '../../scripts/check-operating-sources.mjs';
 
 const read = file => readFileSync(new URL('../../' + file, import.meta.url), 'utf8');
 const manifest = read('upstream/operating.sources');
@@ -54,4 +54,15 @@ test('writing-code routes only to reviewed sources and keeps both registries sep
   assert.throws(() => registry(manifest, 'writing-code'));
   assert.throws(() => registry(source.replace('obra/superpowers', 'obra/other'), 'writing-code'));
   assert.throws(() => registry(source.replace('mattpocock/skills', 'someone/skills'), 'writing-code'));
+});
+
+test('debugging links only operating-reviewed sources and skill names', () => {
+  const rows = registry(manifest);
+  const operatingGuide = read('skills/operating/references/providers.md');
+  const guide = read('skills/debugging/references/providers.md');
+  const used = subset(rows, operatingGuide, guide);
+  assert.ok(used.length >= 10);
+  for (const row of used) assert.ok(hints(guide, row).length, row.name);
+  assert.throws(() => subset(rows, operatingGuide, guide.replace('`sentry-fix-issues`', '`sentry-unknown`')), /not in the operating guide/);
+  assert.throws(() => subset(rows, operatingGuide, guide + '\n| [Other](https://github.com/other/skills) · `x` | a | b |\n'), /Unreviewed/);
 });

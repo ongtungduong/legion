@@ -6,6 +6,11 @@ Run `npm run check:upstream -- writing-code` to compare just their trees and
 license evidence, or append `--cache <bare-repos>` for local snapshots.
 A source update never changes an installed skill automatically.
 
+The [debugging evidence guide](../skills/debugging/references/providers.md)
+links only skills the operating guide already maps and reuses their
+operating pins. Run `npm run check:upstream -- debugging` to compare those
+sources alone.
+
 ## Operating sources
 
 [operating.sources](operating.sources) records the approved GitHub and GitLab repositories,

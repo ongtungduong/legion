@@ -1,7 +1,21 @@
 # Debugging lenses in depth
 
-The procedure behind each lens in SKILL.md. Run the lens in front of you, not
-all ten; each stops where it no longer changes the next probe.
+Run the lens that changes the next hypothesis, probe, or fix, not all ten;
+each stops where it no longer changes the next probe. The lenses are not
+headings in your reply.
+
+| Group | Lens | What it forces | Steps |
+|---|---|---|---|
+| Evidence | Facts vs. assumptions | Every inference anchors to something observed or measured; what "should" be true, or "worked yesterday", is checked before it carries weight | 2-4 |
+| Evidence | Falsification | The fastest check that would prove each hypothesis wrong, not one that agrees with it | 4-5 |
+| Evidence | Nothing is obviously fine | When the failure is strange, the simplest and most trusted things get checked too | 4-5 |
+| Isolation | Bisection | For anything ordered (a path, a history, a timeline): check the midpoint | 4-5 |
+| Isolation | Minimization | For an unordered set: take one element away at a time while the problem stays | 3 |
+| Isolation | One variable at a time | One change per try, so the result says which change mattered | 5, 7 |
+| Time and systems | Delta | Something new or different appeared before it started; walk back from the first sign | 2, 4 |
+| Time and systems | Bottom-up | Confirm the basic conditions before the complex ones | 5 |
+| Probability and containment | Common before rare | Simple, frequent causes before complex, unlikely ones | 4 |
+| Probability and containment | Contain before fixing | While damage is spreading, stop it and preserve the scene first | 1 |
 
 ## Evidence
 

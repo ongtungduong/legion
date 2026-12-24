@@ -51,6 +51,21 @@ export function matches(roots, path) {
   });
 }
 
+// debugging reuses operating's reviewed pins: only rows its guide links, and only skill names operating already maps.
+export function subset(operatingRows, operatingGuide, guide) {
+  const linked = guide.split('\n').filter(line => line.startsWith('| [')).map(line => line.match(/\]\(([^)]+)\)/)?.[1]);
+  const rows = [];
+  for (const link of linked) {
+    const row = operatingRows.find(r => r.url.slice(0, -4) === link);
+    if (!row) throw Error('Unreviewed debugging source: ' + link);
+    const allowed = hints(operatingGuide, row);
+    const extra = hints(guide, row).filter(name => !allowed.includes(name));
+    if (extra.length) throw Error('Skill not in the operating guide: ' + extra.join(', '));
+    rows.push(row);
+  }
+  return rows;
+}
+
 export function hints(guide, row) {
   const link = '(' + row.url.slice(0, -4) + ')';
   const line = guide.split('\n').find(line => line.includes(link));
@@ -137,11 +152,14 @@ function inspect(row, guide, cache) {
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const read = file => readFileSync(join(ROOT, file), 'utf8');
   const args = process.argv.slice(2);
-  const skill = args[0] === 'writing-code' ? args.shift() : 'operating';
+  const skill = ['writing-code', 'debugging'].includes(args[0]) ? args.shift() : 'operating';
   const guide = read(`skills/${skill}/references/providers.md`);
-  if (args.length && (args.length !== 2 || args[0] !== '--cache')) throw Error('Usage: npm run check:upstream [-- [writing-code] [--cache <bare-repos>]]');
+  if (args.length && (args.length !== 2 || args[0] !== '--cache')) throw Error('Usage: npm run check:upstream [-- [writing-code|debugging] [--cache <bare-repos>]]');
   if (args.length) console.log('Offline comparison against local Git snapshots');
-  for (const row of registry(read(`upstream/${skill}.sources`), skill)) {
+  const rows = skill === 'debugging'
+    ? subset(registry(read('upstream/operating.sources')), read('skills/operating/references/providers.md'), guide)
+    : registry(read(`upstream/${skill}.sources`), skill);
+  for (const row of rows) {
     try { inspect(row, guide, args[1]); }
     catch (error) { console.error(row.name, error.message); process.exitCode = 1; }
   }
