@@ -19,7 +19,7 @@ If the request could mean either mode, ask one focused question before creating 
 - **`general` role**: broad investigation plus bounded local execution inside the sandbox below.
 - **`(role: ...)`** on a heading or attack class in a reference names which role runs that work.
 
-Set each subagent's tier from the tier table in `legion:orchestrating-subagents` (call the Skill tool with it before dispatching):
+Set each subagent's tier from the tier table in `legion:orchestrating` (call the Skill tool with it before dispatching):
 
 | Work | Role | Tier |
 |---|---|---|

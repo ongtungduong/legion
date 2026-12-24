@@ -24,24 +24,25 @@
     "Rotate the database credentials synced from Vault by External Secrets",
     "Can we promote this canary rollout if the metrics query has no samples?",
     "Replay Kafka events for just the delayed consumer group",
-    "Check worker queues before scaling the Temporal fleet"
+    "Check worker queues before scaling the Temporal fleet",
+    "Apply the migration to staging and verify service health"
   ],
   "negative": [
     {
       "prompt": "The nightly backup job stopped working, find the root cause of the failure",
-      "owner": "debugging"
+      "owner": "diagnosing"
     },
     {
       "prompt": "Implement a new feature to export the inventory as CSV and add tests",
-      "owner": "writing-code"
+      "owner": "implementing"
     },
     {
       "prompt": "The login endpoint returns 500 since yesterday's deploy, find out why",
-      "owner": "debugging"
+      "owner": "diagnosing"
     },
     {
       "prompt": "Add input validation to the signup form, tests first",
-      "owner": "writing-code"
+      "owner": "implementing"
     },
     {
       "prompt": "Write the step-by-step plan to roll out the new authentication service",

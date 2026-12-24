@@ -86,7 +86,7 @@ tasks, owners, and dates. Make that call before you write any question to
 the user: a list of questions from here is your framing of the goal, while
 brainstorming asks one at a time in the user's words and settles the rest.
 If the work is a software, infrastructure, or data defect whose cause is
-unknown, load `legion:debugging` first. A plan for a fix
+unknown, load `legion:diagnosing` first. A plan for a fix
 needs the cause.
 
 1. **Scope check and size.** If the work covers several independent streams,
@@ -215,11 +215,10 @@ needs the cause.
    follows `references/unattended.md`.
 
    Do not start the work until the user has approved the plan. Then offer
-   how to carry it out: when agents will do the tasks, load
-   `legion:orchestrating-subagents`, which takes the plan's tasks as
-   its pieces and decides for each whether it runs inline or on a subagent,
-   on which tier, and in which parallel group; for a task that builds or
-   changes behavior in software, offer `legion:writing-code` for that
+   how to carry it out. For coordinated execution, load
+   `legion:orchestrating` whether work runs inline or on subagents.
+   For a task that changes software, infrastructure or data definitions,
+   offer `legion:implementing` for that
    task and load it on acceptance. When a checkpoint later hits a replan
    trigger, update the plan deliberately: what changed, what moves, and the
    user's agreement.

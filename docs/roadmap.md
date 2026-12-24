@@ -29,7 +29,7 @@ Take an item on only after it has caused a real problem in a working session.
    `no-files`, `no-write`, and `no-edit` graders bite (the baseline arm of
    `brainstorming-holds-under-build-pressure` should write files).
 
-5. **Ablate the lens tables.** `brainstorming`, `planning`, and `debugging`
+5. **Ablate the lens tables.** `brainstorming`, `planning`, and `diagnosing`
    carry 28 named lenses, most of them textbook methods the model already
    knows and most with no grader. After item 1, re-run their lift cases from a
    copy of the plugin with the lens tables removed; a lens whose removal moves
@@ -38,7 +38,7 @@ Take an item on only after it has caused a real problem in a working session.
    ("six hats", "first principles") stay either way: routing is measured
    separately.
 6. **Trim descriptions near the 1024-character cap** (`brainstorming`,
-   `debugging`) only after item 1 gives real trigger rates,
+   `diagnosing`) only after item 1 gives real trigger rates,
    so a cut does not drop a phrase that fires the skill.
 8. **Review upstream changes** with the [source checker](../upstream/README.md).
    For the bundled Cloudflare audit, compare with the per-component revisions

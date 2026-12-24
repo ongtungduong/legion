@@ -26,7 +26,7 @@
     },
     {
       "prompt": "The checkout test is failing with a TypeError, figure out why",
-      "owner": "debugging"
+      "owner": "diagnosing"
     },
     {
       "prompt": "The direction is approved, write the detailed step-by-step plan",

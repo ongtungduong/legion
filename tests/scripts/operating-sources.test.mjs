@@ -41,25 +41,25 @@ test('report changes by declared name and detect stale hints', () => {
   assert.match(changes([a], [], []).join(' '), /removed/);
 });
 
-test('writing-code routes only to reviewed sources and keeps both registries separate', () => {
-  const source = read('upstream/writing-code.sources');
-  const rows = registry(source, 'writing-code');
+test('implementing routes only to reviewed sources and keeps both registries separate', () => {
+  const source = read('upstream/implementing.sources');
+  const rows = registry(source, 'implementing');
   assert.equal(rows.length, 4);
-  const guide = read('skills/writing-code/references/providers.md');
+  const guide = read('skills/implementing/references/providers.md');
   for (const row of rows) {
     assert.deepEqual(hints(guide, row).sort(), row.roots.map(root => root.split('/').at(-1)).sort());
   }
   assert.throws(() => registry(manifest, 'unknown'));
   assert.throws(() => registry(source));
-  assert.throws(() => registry(manifest, 'writing-code'));
-  assert.throws(() => registry(source.replace('obra/superpowers', 'obra/other'), 'writing-code'));
-  assert.throws(() => registry(source.replace('mattpocock/skills', 'someone/skills'), 'writing-code'));
+  assert.throws(() => registry(manifest, 'implementing'));
+  assert.throws(() => registry(source.replace('obra/superpowers', 'obra/other'), 'implementing'));
+  assert.throws(() => registry(source.replace('mattpocock/skills', 'someone/skills'), 'implementing'));
 });
 
-test('debugging links only operating-reviewed sources and skill names', () => {
+test('diagnosing links only operating-reviewed sources and skill names', () => {
   const rows = registry(manifest);
   const operatingGuide = read('skills/operating/references/providers.md');
-  const guide = read('skills/debugging/references/providers.md');
+  const guide = read('skills/diagnosing/references/providers.md');
   const used = subset(rows, operatingGuide, guide);
   assert.ok(used.length >= 10);
   for (const row of used) assert.ok(hints(guide, row).length, row.name);

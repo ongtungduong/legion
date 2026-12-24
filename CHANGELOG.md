@@ -1,5 +1,11 @@
 # Changelog
 
+## 5.0.0 - 2026-12-24
+
+- Rename `debugging` to `diagnosing`, `writing-code` to `implementing`, and `orchestrating-subagents` to `orchestrating`. Update explicit calls and upstream check arguments.
+- Separate root cause analysis, implementation and operational changes. Keep security review in `operating`.
+- Coordinate approved tasks inline or with subagents and verify inputs before dependent work starts.
+
 ## 4.3.0 - 2026-12-24
 
 - `debugging` chooses its path by intent, checks that the loop observes the failing target, and hands non-trivial fixes to `legion:writing-code`.

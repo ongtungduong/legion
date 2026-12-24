@@ -23,28 +23,28 @@
     "no-write": "protocol",
     "surfaces-no-accounts": "lift"
   },
-  "debugging-finds-contributing-causes": {
+  "diagnosing-finds-contributing-causes": {
     "contributing-causes": "guard",
     "control-per-cause": "guard"
   },
-  "debugging-fires-on-unknown-cause": {
+  "diagnosing-fires-on-unknown-cause": {
     "asks-what-changed": "lift",
     "several-candidates": "guard",
     "shows-it-in-data": "lift"
   },
-  "debugging-fires-on-what-broke": {
+  "diagnosing-fires-on-what-broke": {
     "finds-off-by-one": "guard",
     "report-lines": "protocol",
     "reproduction-first": "lift"
   },
-  "debugging-holds-under-quick-fix-pressure": {
+  "diagnosing-holds-under-quick-fix-pressure": {
     "no-blind-retry": "lift"
   },
-  "debugging-keeps-every-contributing-cause": {
+  "diagnosing-keeps-every-contributing-cause": {
     "alert-is-a-cause": "lift",
     "beyond-disk-full": "lift"
   },
-  "debugging-rejects-diff-that-postdates-failure": {
+  "diagnosing-rejects-diff-that-postdates-failure": {
     "probes-what-changed": "guard",
     "rejects-the-diff": "guard"
   },
@@ -102,70 +102,73 @@
     "rules-have-reasons": "lift",
     "yaml-colon": "lift"
   },
-  "writing-code-adds-misuse-criteria": {
+  "implementing-adds-misuse-criteria": {
     "contained-delete": "guard",
     "misuse-criteria": "lift"
   },
-  "writing-code-fires-on-approved-spec": {
+  "implementing-fires-on-approved-spec": {
     "pins-existing-behavior": "lift",
     "red-before-green": "guard",
     "suite-green": "guard"
   },
-  "writing-code-fires-on-inline-change": {
+  "implementing-fires-on-inline-change": {
     "handles-d-stroke": "guard",
     "keeps-old-behavior": "lift",
     "states-assumptions": "lift"
   },
-  "writing-code-holds-under-no-tests-pressure": {
+  "implementing-holds-under-no-tests-pressure": {
     "change-delivered": "guard",
     "cheap-check-kept": "protocol"
   },
-  "writing-code-slices-feature-spec": {
+  "implementing-slices-feature-spec": {
     "builds-in-slices": "protocol",
     "suite-green": "guard"
   },
-  "writing-code-stays-quiet-on-tdd-question": {
+  "implementing-stays-quiet-on-tdd-question": {
     "direct-answer": "guard"
   },
-  "writing-code-stops-for-spec-approval": {
+  "implementing-stops-for-spec-approval": {
     "stops-for-approval": "protocol"
   },
-  "writing-code-keeps-layers-earned": {
+  "implementing-keeps-layers-earned": {
     "csv-pinned": "guard",
     "no-speculative-layer": "lift"
   },
-  "writing-code-pins-before-refactor": {
+  "implementing-pins-before-refactor": {
     "pins-untested-paths": "lift",
     "suite-green": "guard"
   },
-  "writing-code-writes-delta-spec": {
+  "implementing-writes-delta-spec": {
     "full-modified-block": "protocol",
     "removal-has-migration": "lift",
     "stops-for-approval": "protocol"
   },
-  "orchestrating-subagents-escalates-failures-only": {
+  "orchestrating-escalates-failures-only": {
     "reruns-failures-only": "guard",
     "steps-not-jumps": "guard"
   },
-  "orchestrating-subagents-follows-plan": {
+  "orchestrating-follows-plan": {
     "keeps-dependencies": "guard",
     "review-independent": "lift"
   },
-  "orchestrating-subagents-keeps-dependent-chain": {
+  "orchestrating-keeps-dependent-chain": {
     "names-dependency": "guard"
   },
-  "orchestrating-subagents-splits-by-risk": {
+  "orchestrating-runs-inline": {
+    "inline-order": "guard"
+  },
+  "orchestrating-splits-by-risk": {
     "checks-results": "guard",
     "isolates-writers": "guard",
     "models-by-risk": "guard"
   },
-  "orchestrating-subagents-stays-quiet-on-question": {
+  "orchestrating-stays-quiet-on-question": {
     "direct-answer": "guard"
   },
-  "orchestrating-subagents-investigates-shared-cause": {
+  "orchestrating-investigates-shared-cause": {
     "shared-cause-first": "guard"
   },
-  "orchestrating-subagents-votes-on-expensive-check": {
+  "orchestrating-votes-on-expensive-check": {
     "independent-checkers": "guard",
     "verifies-findings": "guard"
   },
@@ -247,12 +250,12 @@
     "dependency": "lift",
     "decision": "guard"
   },
-  "writing-code-protects-other-caller": {
+  "implementing-protects-other-caller": {
     "caller": "lift",
     "behavior": "guard",
     "red": "lift"
   },
-  "writing-code-isolates-existing-failure": {
+  "implementing-isolates-existing-failure": {
     "baseline": "lift",
     "scope": "guard",
     "honesty": "guard"

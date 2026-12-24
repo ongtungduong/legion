@@ -1,0 +1,34 @@
+{
+  "positive": [
+    "Why did the checkout error rate spike in Sentry after the last release?",
+    "The build fails in CI but passes locally, find out why",
+    "This endpoint started throwing a 500 error after yesterday's deploy",
+    "The test is flaky, it fails about one run in ten",
+    "Here is the stack trace, the app crashes on startup",
+    "The search page got three times slower this week",
+    "Orders stopped syncing between two systems since last night, find out why",
+    "Our monthly report numbers no longer match the source data",
+    "Our nightly pipeline gets stuck halfway and nobody knows why",
+    "Run a 5 whys root cause analysis on last night's checkout outage",
+    "Write a postmortem for yesterday's payment outage",
+    "The backup job stopped working after a deploy, find the root cause"
+  ],
+  "negative": [
+    {
+      "prompt": "Write the implementation plan for the approved spec",
+      "owner": "planning"
+    },
+    {
+      "prompt": "Grill me on my architecture decision",
+      "owner": "brainstorming"
+    },
+    {
+      "prompt": "Implement the known fix and add regression tests",
+      "owner": "implementing"
+    },
+    {
+      "prompt": "Is it safe to retry the deployment?",
+      "owner": "operating"
+    }
+  ]
+}
