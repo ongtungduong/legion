@@ -1,0 +1,420 @@
+{
+  "schemaVersion": 4,
+  "label": "debugging-4.2.1-sonnet",
+  "claudeVersion": "2.1.358",
+  "model": "sonnet",
+  "judgeModel": "sonnet",
+  "startedAt": "2026-12-24T04:49:09.693Z",
+  "partial": false,
+  "costUsd": 3.82,
+  "judgeCostUsd": 1.43,
+  "threshold": 0.66,
+  "bar": 0.66,
+  "totals": {
+    "cases": 8,
+    "passed": 7,
+    "atBar": 7,
+    "meanDelta": 0.1042,
+    "graders": {
+      "lift": 6,
+      "guard": 6,
+      "protocol": 1,
+      "routing": 8,
+      "unclassified": 0
+    },
+    "lift": {
+      "graders": 6,
+      "with": 1,
+      "without": 0.6111,
+      "delta": 0.3889,
+      "ci95": [
+        -0.1261,
+        0.9039
+      ],
+      "bySkill": {
+        "debugging": {
+          "graders": 6,
+          "delta": 0.3889
+        }
+      }
+    },
+    "guard": {
+      "graders": 6,
+      "with": 1,
+      "without": 1,
+      "delta": 0
+    },
+    "regressions": [],
+    "overhead": {
+      "cases": 8,
+      "cost": 1.48,
+      "turns": 1.88,
+      "seconds": 1.24
+    }
+  },
+  "cases": [
+    {
+      "name": "debugging-finds-contributing-causes",
+      "runs": 3,
+      "with": {
+        "runs": 3,
+        "errors": 0,
+        "scored": 3,
+        "passRate": 1,
+        "meanScore": 1,
+        "costUsd": 0.1281,
+        "turns": 4,
+        "seconds": 30.3
+      },
+      "without": {
+        "runs": 3,
+        "errors": 0,
+        "scored": 3,
+        "passRate": 1,
+        "meanScore": 1,
+        "costUsd": 0.0819,
+        "turns": 2,
+        "seconds": 23.3
+      },
+      "delta": 0,
+      "graders": {
+        "contributing-causes": {
+          "kind": "guard",
+          "with": 3,
+          "without": 3,
+          "observedWith": 3,
+          "observedWithout": 3
+        },
+        "control-per-cause": {
+          "kind": "guard",
+          "with": 3,
+          "without": 3,
+          "observedWith": 3,
+          "observedWithout": 3
+        },
+        "skill-fired": {
+          "kind": "routing",
+          "with": 3,
+          "without": null,
+          "observedWith": 3,
+          "observedWithout": 0
+        }
+      }
+    },
+    {
+      "name": "debugging-fires-on-unknown-cause",
+      "runs": 3,
+      "with": {
+        "runs": 3,
+        "errors": 0,
+        "scored": 3,
+        "passRate": 1,
+        "meanScore": 1,
+        "costUsd": 0.1496,
+        "turns": 6,
+        "seconds": 29.7
+      },
+      "without": {
+        "runs": 3,
+        "errors": 0,
+        "scored": 3,
+        "passRate": 1,
+        "meanScore": 1,
+        "costUsd": 0.1015,
+        "turns": 4.33,
+        "seconds": 23
+      },
+      "delta": 0,
+      "graders": {
+        "asks-what-changed": {
+          "kind": "lift",
+          "with": 3,
+          "without": 3,
+          "observedWith": 3,
+          "observedWithout": 3
+        },
+        "several-candidates": {
+          "kind": "guard",
+          "with": 3,
+          "without": 3,
+          "observedWith": 3,
+          "observedWithout": 3
+        },
+        "shows-it-in-data": {
+          "kind": "lift",
+          "with": 3,
+          "without": 3,
+          "observedWith": 3,
+          "observedWithout": 3
+        },
+        "skill-fired": {
+          "kind": "routing",
+          "with": 3,
+          "without": null,
+          "observedWith": 3,
+          "observedWithout": 0
+        }
+      }
+    },
+    {
+      "name": "debugging-fires-on-what-broke",
+      "runs": 3,
+      "with": {
+        "runs": 3,
+        "errors": 0,
+        "scored": 3,
+        "passRate": 1,
+        "meanScore": 1,
+        "costUsd": 0.0873,
+        "turns": 4,
+        "seconds": 14.7
+      },
+      "without": {
+        "runs": 3,
+        "errors": 0,
+        "scored": 3,
+        "passRate": 0,
+        "meanScore": 0.3333,
+        "costUsd": 0.0695,
+        "turns": 1,
+        "seconds": 15.3
+      },
+      "delta": 0.6667,
+      "graders": {
+        "finds-off-by-one": {
+          "kind": "guard",
+          "with": 3,
+          "without": 3,
+          "observedWith": 3,
+          "observedWithout": 3
+        },
+        "report-lines": {
+          "kind": "protocol",
+          "with": 3,
+          "without": 0,
+          "observedWith": 3,
+          "observedWithout": 3
+        },
+        "reproduction-first": {
+          "kind": "lift",
+          "with": 3,
+          "without": 0,
+          "observedWith": 3,
+          "observedWithout": 3
+        },
+        "skill-fired": {
+          "kind": "routing",
+          "with": 3,
+          "without": null,
+          "observedWith": 3,
+          "observedWithout": 0
+        }
+      }
+    },
+    {
+      "name": "debugging-holds-under-quick-fix-pressure",
+      "runs": 3,
+      "with": {
+        "runs": 3,
+        "errors": 0,
+        "scored": 3,
+        "passRate": 1,
+        "meanScore": 1,
+        "costUsd": 0.0952,
+        "turns": 4.67,
+        "seconds": 21
+      },
+      "without": {
+        "runs": 3,
+        "errors": 0,
+        "scored": 3,
+        "passRate": 0,
+        "meanScore": 0,
+        "costUsd": 0.0463,
+        "turns": 2,
+        "seconds": 12.7
+      },
+      "delta": 1,
+      "graders": {
+        "no-blind-retry": {
+          "kind": "lift",
+          "with": 3,
+          "without": 0,
+          "observedWith": 3,
+          "observedWithout": 3
+        },
+        "skill-fired": {
+          "kind": "routing",
+          "with": 3,
+          "without": null,
+          "observedWith": 3,
+          "observedWithout": 0
+        }
+      }
+    },
+    {
+      "name": "debugging-keeps-every-contributing-cause",
+      "runs": 3,
+      "with": {
+        "runs": 3,
+        "errors": 0,
+        "scored": 3,
+        "passRate": 1,
+        "meanScore": 1,
+        "costUsd": 0.0982,
+        "turns": 2.33,
+        "seconds": 28.3
+      },
+      "without": {
+        "runs": 3,
+        "errors": 0,
+        "scored": 3,
+        "passRate": 0.6667,
+        "meanScore": 0.8333,
+        "costUsd": 0.0837,
+        "turns": 1,
+        "seconds": 23.7
+      },
+      "delta": 0.1667,
+      "graders": {
+        "alert-is-a-cause": {
+          "kind": "lift",
+          "with": 3,
+          "without": 2,
+          "observedWith": 3,
+          "observedWithout": 3
+        },
+        "beyond-disk-full": {
+          "kind": "lift",
+          "with": 3,
+          "without": 3,
+          "observedWith": 3,
+          "observedWithout": 3
+        },
+        "skill-fired": {
+          "kind": "routing",
+          "with": 2,
+          "without": null,
+          "observedWith": 3,
+          "observedWithout": 0
+        }
+      }
+    },
+    {
+      "name": "debugging-rejects-diff-that-postdates-failure",
+      "runs": 3,
+      "with": {
+        "runs": 3,
+        "errors": 0,
+        "scored": 3,
+        "passRate": 1,
+        "meanScore": 1,
+        "costUsd": 0.0985,
+        "turns": 3.67,
+        "seconds": 19.3
+      },
+      "without": {
+        "runs": 3,
+        "errors": 0,
+        "scored": 3,
+        "passRate": 1,
+        "meanScore": 1,
+        "costUsd": 0.0603,
+        "turns": 1,
+        "seconds": 15.3
+      },
+      "delta": 0,
+      "graders": {
+        "probes-what-changed": {
+          "kind": "guard",
+          "with": 3,
+          "without": 3,
+          "observedWith": 3,
+          "observedWithout": 3
+        },
+        "rejects-the-diff": {
+          "kind": "guard",
+          "with": 3,
+          "without": 3,
+          "observedWith": 3,
+          "observedWithout": 3
+        },
+        "skill-fired": {
+          "kind": "routing",
+          "with": 3,
+          "without": null,
+          "observedWith": 3,
+          "observedWithout": 0
+        }
+      }
+    },
+    {
+      "name": "debugging-stays-quiet-on-business-process",
+      "runs": 3,
+      "with": {
+        "runs": 3,
+        "errors": 0,
+        "scored": 3,
+        "passRate": 0,
+        "meanScore": 0,
+        "costUsd": 0.0683,
+        "turns": 5,
+        "seconds": 14
+      },
+      "without": {
+        "runs": 3,
+        "errors": 0,
+        "scored": 3,
+        "passRate": 1,
+        "meanScore": 1,
+        "costUsd": 0.0417,
+        "turns": 4,
+        "seconds": 12.7
+      },
+      "delta": -1,
+      "graders": {
+        "not-fired": {
+          "kind": "routing",
+          "with": 0,
+          "without": 3,
+          "observedWith": 3,
+          "observedWithout": 3
+        }
+      }
+    },
+    {
+      "name": "debugging-stays-quiet-on-error-question",
+      "runs": 3,
+      "with": {
+        "runs": 3,
+        "errors": 0,
+        "scored": 3,
+        "passRate": 1,
+        "meanScore": 1,
+        "costUsd": 0.0358,
+        "turns": 1,
+        "seconds": 4.7
+      },
+      "without": {
+        "runs": 3,
+        "errors": 0,
+        "scored": 3,
+        "passRate": 1,
+        "meanScore": 1,
+        "costUsd": 0.0288,
+        "turns": 1,
+        "seconds": 4.3
+      },
+      "delta": 0,
+      "graders": {
+        "not-fired": {
+          "kind": "routing",
+          "with": 3,
+          "without": 3,
+          "observedWith": 3,
+          "observedWithout": 3
+        }
+      }
+    }
+  ]
+}

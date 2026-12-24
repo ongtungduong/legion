@@ -1,20 +1,19 @@
 ---
 name: debugging
 description: >-
-  Finds the root cause of a problem, or the contributing causes when several
-  line up, in software and the systems around it (code, builds and CI,
-  infrastructure, data pipelines, integrations) by first building a fast
-  reproduction or an evidence timeline, minimizing it, ranking falsifiable
-  hypotheses, instrumenting, fixing the cause, and adding a control. Use when something behaves
-  wrongly and the cause is unknown: a bug, failing or flaky test, crash,
-  error message, stack trace, build or CI failure, outage, systems that
-  stopped syncing, data that no longer matches, numbers that look wrong,
-  jobs that get stuck, something that stopped working or got slow since a
-  change, and when asked what broke, why something fails, for a root cause
-  analysis, the 5 whys, or a postmortem, before proposing any fix, even when the code
-  or a diff is pasted inline, the fix looks obvious, or a retry is requested
-  to turn CI green. Not for a business process or team problem with no
-  software, infrastructure, or data system.
+  Finds the root cause of a problem, or every contributing cause, in software
+  and the systems around it (code, builds and CI, infrastructure, data
+  pipelines, integrations), from a reproduction or evidence timeline to a fix
+  with a recurrence control. Use when something behaves wrongly and the cause
+  is unknown: a bug, failing or flaky test, crash, error message, stack trace,
+  build or CI failure, outage, systems that stopped syncing, data that no
+  longer matches, numbers that look wrong, jobs that get stuck, something that
+  stopped working or got slow since a change; when asked what broke, why
+  something fails, for a root cause analysis, the 5 whys or a postmortem, or
+  to confirm a culprit someone already named; before any fix, even when the
+  code or a diff is pasted inline, the fix looks obvious, or a retry is
+  requested to turn CI green. Not for a business process or team problem with
+  no software, infrastructure, or data system.
 license: MIT
 metadata:
   author: ongtungduong
@@ -32,38 +31,37 @@ code, builds, infrastructure, and data; only the loop changes.
 confirmed cause. Containment is not a fix: when harm is ongoing, contain it
 first (step 1), then find the cause.
 
+## Choose by intent
+
+- **"Why does this fail?" with no fix asked, or a read-only session.** Run
+  steps 2 to 6 and report; propose the fix and control without applying them.
+- **Harm is ongoing** (an outage, data being corrupted, a stuck queue
+  growing). Start at step 1 and contain before anything else.
+- **Slow, not wrong.** The loop is a timing harness or profiler on a fixed
+  input against a good baseline; logs mislead here.
+- **Intermittent.** Make it fail reliably before hypothesizing (see Gotchas).
+- **A postmortem or written RCA is requested** for an incident already
+  understood. Go to step 9 and fill the template from the evidence available.
+- **A culprit is already named.** Treat it as one hypothesis: check the
+  evidence for other contributing causes before confirming it.
+- **The cause is proven and only the change remains.** Use
+  `legion:writing-code`; there is nothing to find.
+
 ## Five whys and the lenses
 
-The method that carries the lenses is **five whys**: from the observed
-symptom, ask "why?" link by link, prove each answer with the lenses before
-the next, and at the confirmed cause switch to "why was this possible?" until
-you reach a cause the team controls. When the cause is not obvious at step 4,
-or at step 6, read [references/five-whys.md](references/five-whys.md) and run
-its procedure.
+From the observed symptom, ask "why?" link by link and prove each answer
+before the next; at the confirmed cause switch to "why was this possible?"
+until you reach a cause the team controls. The chain is a **why tree**, not a
+line: in a complex system latent conditions and a trigger line up, and each
+is a contributing cause with its own control. Keep every branch that has
+evidence; pruning to one "root cause" leaves the other causes in place. When
+the cause is not obvious at step 4, or at step 6, read
+[references/five-whys.md](references/five-whys.md) and run its procedure.
 
-The chain is a **why tree**, not a line. A failure in a complex system (an
-incident, an outage, a pipeline that keeps failing) rarely has one root cause: latent
-conditions and a trigger line up, and each is a contributing cause with its
-own control. Keep every branch that has evidence; pruning the tree to one
-"root cause" for a tidier story leaves the other causes in place.
-
-Ten lenses in four groups. Use each where it changes a hypothesis, a
-probe, or the fix, and drop it where it does not; they are not headings in
-your reply. When a lens needs depth, or the first hypotheses all fail, read
-[references/lenses.md](references/lenses.md) for its procedure.
-
-| Group | Lens | What it forces | Steps |
-|---|---|---|---|
-| Evidence | Facts vs. assumptions | Every inference anchors to something observed or measured; what "should" be true, or "worked yesterday", is checked before it carries weight | 2-4 |
-| Evidence | Falsification | The fastest check that would prove each hypothesis wrong, not one that agrees with it; each one ruled out is progress | 4-5 |
-| Evidence | Nothing is obviously fine | When the failure is strange, the simplest and most trusted things get checked too, including what people understood from each other | 4-5 |
-| Isolation | Bisection | For anything ordered (a path, a history, a timeline): check the midpoint; each check rules out half | 4-5 |
-| Isolation | Minimization | For an unordered set (inputs, settings, parts, participants): take one element away at a time while the problem stays, until only what it needs remains | 3 |
-| Isolation | One variable at a time | One change per try, so the result says which change mattered | 5, 7 |
-| Time and systems | Delta | Something new or different appeared before it started; walk the timeline back from the first sign | 2, 4 |
-| Time and systems | Bottom-up | Confirm the basic conditions before the complex ones; do not jump to the suspect | 5 |
-| Probability and containment | Common before rare | Simple, frequent causes are checked before complex, unlikely ones | 4 |
-| Probability and containment | Contain before fixing | While damage is spreading, stop it and preserve the scene first; find the cause after | 1 |
+When the first hypotheses all fail, or a probe needs a sharper method
+(bisection, minimization, delta, falsification, bottom-up), read
+[references/lenses.md](references/lenses.md) and run the lens that changes
+the next probe.
 
 ## Workflow
 
@@ -87,12 +85,13 @@ your reply. When a lens needs depth, or the first hypotheses all fail, read
    requested through the host's selection tool when available
    (`AskUserQuestion` on Claude Code), or in text. Reuse the same
    checklist to verify the fix.
-   For a Sentry issue, use the official [Sentry skills](https://github.com/getsentry/sentry-agent-skills)
-   entry `sentry-fix-issues` if available and relevant, or work from redacted
-   event evidence. Match project, environment, release and source revision
-   before trusting a frame. Check event ingestion and traffic before inferring
-   recovery from an empty issue feed. Keep tokens, request bodies and personal
-   data out of the report.
+   **Check the target.** The loop must observe the same environment,
+   version, revision, data and configuration as the reported failure. A
+   local build, a newer branch, another region or a replica can all disagree
+   with what failed; a change made after the first sign cannot be its cause.
+   When a product-specific signal (an error tracker, a metrics or log
+   backend, a reconciler, a query planner) decides the next probe, read
+   [references/providers.md](references/providers.md).
    Tighten it: faster (narrow scope), sharper (assert the user's exact symptom,
    not "it did not crash"), deterministic (pin what varies: time, randomness,
    environment, ordering).
@@ -145,7 +144,10 @@ your reply. When a lens needs depth, or the first hypotheses all fail, read
       be placed, report that as a finding.
    2. Apply one fix at the confirmed cause, watch the control go from red to
       green, run the wider checks (the full suite, the full reconciliation),
-      and re-run the original unminimized loop. A fix to the last why beyond
+      and re-run the original unminimized loop. When the fix changes behavior
+      beyond the faulty line (a new interface, a shared helper, several
+      callers), hand it to `legion:writing-code` with the failing control as
+      its first criterion, then return here for steps 8 and 9. A fix to the last why beyond
       the control (a process or design change) is a proposal for the user,
       not part of this fix.
 8. **Clean up:**
@@ -174,8 +176,6 @@ your reply. When a lens needs depth, or the first hypotheses all fail, read
   is the bug. Stop and discuss the architecture with the user before a fourth.
 - A failure that shows up 1% of the time is not debuggable. Repeat the
   trigger, add stress, or narrow timing until it fails reliably.
-- For performance, logs mislead; a timing harness or profiler on a fixed
-  input, against a good baseline, is the loop.
 - A mismatch between two systems has three suspects: the source, the copy,
   and the path between them. Check each boundary before blaming one.
 - Untagged debug logs survive cleanup. Prefix every one with a unique tag such

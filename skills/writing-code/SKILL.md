@@ -28,7 +28,9 @@ handle mechanical edits directly.
 1. **Find the contract.** For a self-contained snippet, work from the supplied
    code. Keep the answer and checks inline unless asked to edit files.
    In a project, check standing rules, callers, living specs, tests and
-   verification commands. Reuse approved decisions and any failing reproduction.
+   verification commands. Run checks as the project's gate does: the same
+   package or workspace, toolchain version and command. Reuse approved
+   decisions and any failing reproduction.
 2. **State what must hold.** Before editing, write observable criteria for
    New (N1), Unchanged (U1) and My calls (C1, assumptions with expected
    results). Include boundaries and misuse where relevant. Ask about choices
