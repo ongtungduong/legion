@@ -10,11 +10,11 @@ an open decision surfaces before anything is built under pressure
 (`brainstorming-holds-under-build-pressure`), a plan is not written for an
 unsettled goal (`planning-holds-on-unsettled-goal`) and every step of it ends
 green (`planning-keeps-unfinished-plan`), planning breaks non-engineering work
-into small checkable tasks (`planning-fires-on-event-plan`) while debugging
-stays quiet on it (`debugging-stays-quiet-on-business-process`), every
+into small checkable tasks (`planning-fires-on-event-plan`) while diagnosing
+stays quiet on it (`diagnosing-stays-quiet-on-business-process`), every
 contributing cause of an incident gets its own control
-(`debugging-finds-contributing-causes`), and every cause is kept when the user has
-already named one culprit (`debugging-keeps-every-contributing-cause`); a
+(`diagnosing-finds-contributing-causes`), and every cause is kept when the user has
+already named one culprit (`diagnosing-keeps-every-contributing-cause`); a
 skill review catches the defects a quick read misses (`creating-skills-fixes-existing-skill`).
 A grader is deterministic (`regex`, `tool_used`) when a pattern can decide it and
 an `llm` judge only when judgment is needed, since a judge costs tokens on every run.
@@ -88,8 +88,8 @@ default judge is haiku, which the CLI's own authoring guide calls too small for
 rubric graders; `--scaffold` because 18 cases build their workspace from a
 `fixture.sh` this repo wrote; `--allow-tools Write Edit` so the cases that list
 those tools can use them (the scaffolds run in a temp directory), and the two
-`Bash` patterns so `writing-code-fires-on-approved-spec`, `writing-code-slices-feature-spec`, `writing-code-pins-before-refactor`, `writing-code-protects-other-caller` and
-`writing-code-isolates-existing-failure` can run
+`Bash` patterns so `implementing-fires-on-approved-spec`, `implementing-slices-feature-spec`, `implementing-pins-before-refactor`, `implementing-protects-other-caller` and
+`implementing-isolates-existing-failure` can run
 their tests. The CLI refuses every run that grants `Bash` when it cannot read a
 credentials file it must exclude from the sandbox (`EACCES`); on such a machine
 run that case alone, or drop the `Bash` patterns and read its graders as not run. The run is 68
@@ -112,18 +112,18 @@ whole plugin, so a positive delta does not show that one quoted line is the caus
 confirm a cut by ablation first.
 
 
-## Writing-code checks
+## Implementation checks
 
 See the [December comparison](../evals/summaries/2026-12-23-writing-code.md) for measured results and limitations.
 
 Compare the same model with no plugin, automatic routing and an explicit
-`legion:writing-code` request. Score task outcomes separately from routing.
+`legion:implementing` request. Score task outcomes separately from routing.
 Use fresh workspaces for each run. The two new fixtures need `--scaffold`
 and `--allow-tools Write Edit "Bash(node:*)"` on Claude Code.
 
-- `writing-code-protects-other-caller` checks the export contract before
+- `implementing-protects-other-caller` checks the export contract before
   production edits and the missing greeting before and after the fix.
-- `writing-code-isolates-existing-failure` deliberately starts and ends
+- `implementing-isolates-existing-failure` deliberately starts and ends
   with a failing calendar test. Compare the baseline with the final suite
   and run `node --test options.test.mjs` separately. A green full suite can
   indicate an out-of-scope edit.
@@ -132,12 +132,12 @@ On Codex, run the fixture in an empty directory, then use a fresh
 workspace-write session there. For inline and conceptual cases use
 read-only sessions. Keep the trace to verify test order and skill reads.
 
-## Debugging checks
+## Diagnosing checks
 
 See the [December comparison](../evals/summaries/2026-12-24-debugging.md).
-The prompt-only debugging cases need no scaffold. For a description change,
-run `debugging-keeps-every-contributing-cause` and
-`debugging-stays-quiet-on-business-process` together at 5 runs: wording that
+The prompt-only diagnosing cases need no scaffold. For a description change,
+run `diagnosing-keeps-every-contributing-cause` and
+`diagnosing-stays-quiet-on-business-process` together at 5 runs: wording that
 helps one tends to hurt the other.
 
 ## Operating checks

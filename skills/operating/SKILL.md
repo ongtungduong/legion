@@ -1,7 +1,8 @@
 ---
 name: operating
 description: >-
-  Maintains services, clusters and data stores. Use when asked to inventory
+  Inspects, maintains and restores existing systems. Use when asked to
+  deploy, roll back, apply a migration, verify service health, inventory
   resources, free disk space, prune build cache, rotate credentials, scale
   replicas, reconcile infrastructure drift, back up or restore data, verify
   GitOps, routes, canaries or telemetry, retry deployments, update alerts,
@@ -26,8 +27,11 @@ metadata:
   Code read [references/security-audit.md](references/security-audit.md).
   Separate any authorized maintenance from the review. Answer general
   concepts directly.
-- **Other tasks.** Diagnose unknown failures with `legion:debugging`.
-  Implement automation with `legion:writing-code`.
+- **Incident response.** Contain ongoing harm within authorization, preserve
+  evidence and verify recovery. For an unexplained failure, use
+  `legion:diagnosing` to establish why it happened.
+- **Implementation.** Use `legion:implementing` to build or change the
+  automation, configuration or migration. Apply it here only when authorized.
 
 ## Maintenance workflow
 

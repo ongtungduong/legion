@@ -40,16 +40,16 @@ Legion conventions on top of the spec:
 
 - Every skill serves one of two purposes. **General-purpose**:
   `brainstorming`, `planning`, `creating-skills`,
-  `orchestrating-subagents`; each names no domain (code
+  `orchestrating`; each names no domain (code
   included) as its default, and its domain examples belong in evals.
   **Engineering** (software, infrastructure, data, security):
-  `writing-code`, `debugging`, `operating`; each may name engineering
+  `implementing`, `diagnosing`, `operating`; each may name engineering
   artifacts (tests, builds, deploys, queries) but no single language or stack
   as its default.
 - Everything is in English: skill content and docs for humans (`README.md`, `docs/`).
 - Cross-skill instructions use the qualified `legion:<name>`. On Claude Code, call the Skill tool. On Codex, read the installed skill from its session-listed location and follow it.
 - Subagents start with a fresh context and an explicitly named tier
-  (`cheap`, `standard`, `session`, `top`, defined in `skills/orchestrating-subagents/SKILL.md`),
+  (`cheap`, `standard`, `session`, `top`, defined in `skills/orchestrating/SKILL.md`),
   never a model alias: a pinned alias caps later sessions at today's best model.
 - A rule that cannot serve a case needs an exit, stated with its reason. A rule
   that stops changing outcomes on the newest model is a cut candidate

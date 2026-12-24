@@ -1,14 +1,14 @@
 # Skill sources
 
-[writing-code.sources](writing-code.sources) pins the ten skills used by the
-[writing-code guide](../skills/writing-code/references/providers.md).
-Run `npm run check:upstream -- writing-code` to compare just their trees and
+[implementing.sources](implementing.sources) pins the ten skills used by the
+[implementing guide](../skills/implementing/references/providers.md).
+Run `npm run check:upstream -- implementing` to compare just their trees and
 license evidence, or append `--cache <bare-repos>` for local snapshots.
 A source update never changes an installed skill automatically.
 
-The [debugging evidence guide](../skills/debugging/references/providers.md)
+The [diagnosing evidence guide](../skills/diagnosing/references/providers.md)
 links only skills the operating guide already maps and reuses their
-operating pins. Run `npm run check:upstream -- debugging` to compare those
+operating pins. Run `npm run check:upstream -- diagnosing` to compare those
 sources alone.
 
 ## Operating sources

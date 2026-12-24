@@ -198,7 +198,7 @@ for (const file of [nativeManifest, nativeMarket]) {
 
 test('scaffold path supports quoted filenames and YAML comments', () => {
   const root = copyRepo();
-  const dir = 'evals/plugin/writing-code-fires-on-approved-spec';
+  const dir = 'evals/plugin/implementing-fires-on-approved-spec';
   fs.renameSync(path.join(root, dir, 'fixture.sh'), path.join(root, dir, 'fixture setup.sh'));
   edit(root, `${dir}/case.yaml`, (t) => t.replace('fixture.sh', '"fixture setup.sh" # case setup'));
   const { code, out } = run('validate.mjs', root);
@@ -209,15 +209,15 @@ test('scaffold path supports quoted filenames and YAML comments', () => {
 const skillCreatorFiringCases = ['creating-skills-fires-on-new-skill', 'creating-skills-fixes-existing-skill'];
 
 const validateRules = [
-  ['wrong license', (r) => edit(r, 'skills/writing-code/SKILL.md', (t) => t.replace('license: MIT', 'license: Other')), /license must be MIT/],
-  ['missing author', (r) => edit(r, 'skills/writing-code/SKILL.md', (t) => t.replace(/^  author:.*$/m, '')), /metadata.author is required/],
-  ['missing scaffold', (r) => rm(r, 'evals/plugin/writing-code-fires-on-approved-spec/fixture.sh'), /scaffold_script.*fixture.sh/],
+  ['wrong license', (r) => edit(r, 'skills/implementing/SKILL.md', (t) => t.replace('license: MIT', 'license: Other')), /license must be MIT/],
+  ['missing author', (r) => edit(r, 'skills/implementing/SKILL.md', (t) => t.replace(/^  author:.*$/m, '')), /metadata.author is required/],
+  ['missing scaffold', (r) => rm(r, 'evals/plugin/implementing-fires-on-approved-spec/fixture.sh'), /scaffold_script.*fixture.sh/],
   ['scaffold symlink outside case', (r) => {
-    const fixture = path.join(r, 'evals/plugin/writing-code-fires-on-approved-spec/fixture.sh');
+    const fixture = path.join(r, 'evals/plugin/implementing-fires-on-approved-spec/fixture.sh');
     fs.unlinkSync(fixture);
-    fs.symlinkSync('../writing-code-writes-delta-spec/fixture.sh', fixture);
+    fs.symlinkSync('../implementing-writes-delta-spec/fixture.sh', fixture);
   }, /scaffold_script.*inside the case/],
-  ['scaffold outside case', (r) => edit(r, 'evals/plugin/writing-code-fires-on-approved-spec/case.yaml', (t) => t.replace('fixture.sh', '../writing-code-writes-delta-spec/fixture.sh')), /scaffold_script/],
+  ['scaffold outside case', (r) => edit(r, 'evals/plugin/implementing-fires-on-approved-spec/case.yaml', (t) => t.replace('fixture.sh', '../implementing-writes-delta-spec/fixture.sh')), /scaffold_script/],
   ['guard on wrong event', (r) => edit(r, 'hooks/hooks.json', (t) => t.replace('PreToolUse', 'PostToolUse')), /PreToolUse.*guard/],
   ['guard misses tool', (r) => edit(r, 'hooks/hooks.json', (t) => t.replace('Edit|', '')), /PreToolUse.*guard.*Edit/],
   ['invalid guard matcher', (r) => edit(r, 'hooks/hooks.json', (t) => t.replace('Read|', '(|')), /invalid PreToolUse matcher/],
@@ -292,10 +292,10 @@ const validateRules = [
   ['kind declared for a case that does not exist', (r) => json(r, 'evals/grader-kinds.json', (j) => ({ ...j, 'brainstorming-ghost': { x: 'lift' } })), /evals\/grader-kinds\.json: brainstorming-ghost\/x names no grader/],
   ['kind declared for a routing grader', (r) => json(r, 'evals/grader-kinds.json', (j) => { j['brainstorming-ab-small-flag']['skill-fired'] = 'lift'; return j; }), /brainstorming-ab-small-flag\/skill-fired: a tool_used grader on Skill is a routing grader by type/],
   // Grader bodies: what the CLI compiles or sends to the judge.
-  ['regex grader with inline flags', (r) => edit(r, 'evals/plugin/debugging-fires-on-what-broke/graders/report-lines.md', (t) => t.replace(/^pattern:.*$/m, "pattern: '(?i)exclusive'").replace(/^flags:.*\n/m, '')), /report-lines\.md: pattern does not compile as a JavaScript RegExp .*; move inline flags such as \(\?i\) to flags:/],
-  ['regex grader with a pattern that does not compile', (r) => edit(r, 'evals/plugin/debugging-fires-on-what-broke/graders/report-lines.md', (t) => t.replace(/^pattern:.*$/m, "pattern: '(['")), /report-lines\.md: pattern does not compile as a JavaScript RegExp/],
-  ['regex grader with unknown flags', (r) => edit(r, 'evals/plugin/debugging-fires-on-what-broke/graders/report-lines.md', (t) => t.replace(/^flags:.*$/m, 'flags: x')), /report-lines\.md: flags "x" are not JavaScript RegExp flags/],
-  ['regex grader without a pattern', (r) => write(r, 'evals/plugin/debugging-fires-on-what-broke/graders/report-lines.md', '---\ntype: regex\n---\n'), /report-lines\.md: regex grader has no pattern/],
+  ['regex grader with inline flags', (r) => edit(r, 'evals/plugin/diagnosing-fires-on-what-broke/graders/report-lines.md', (t) => t.replace(/^pattern:.*$/m, "pattern: '(?i)exclusive'").replace(/^flags:.*\n/m, '')), /report-lines\.md: pattern does not compile as a JavaScript RegExp .*; move inline flags such as \(\?i\) to flags:/],
+  ['regex grader with a pattern that does not compile', (r) => edit(r, 'evals/plugin/diagnosing-fires-on-what-broke/graders/report-lines.md', (t) => t.replace(/^pattern:.*$/m, "pattern: '(['")), /report-lines\.md: pattern does not compile as a JavaScript RegExp/],
+  ['regex grader with unknown flags', (r) => edit(r, 'evals/plugin/diagnosing-fires-on-what-broke/graders/report-lines.md', (t) => t.replace(/^flags:.*$/m, 'flags: x')), /report-lines\.md: flags "x" are not JavaScript RegExp flags/],
+  ['regex grader without a pattern', (r) => write(r, 'evals/plugin/diagnosing-fires-on-what-broke/graders/report-lines.md', '---\ntype: regex\n---\n'), /report-lines\.md: regex grader has no pattern/],
   ['llm grader without criteria', (r) => write(r, 'evals/plugin/brainstorming-ab-small-flag/graders/flip-condition.md', '---\ntype: llm\n---\n'), /flip-condition\.md: llm grader has no criteria/],
   // Model tiers: a skill names a tier for a dispatch, never a model.
   ['skill that pins a model in a dispatch', (r) => edit(r, 'skills/brainstorming/references/grill-me.md', (t) => `${t}\nDispatch it on \`model: "opus"\`.\n`), /brainstorming\/references\/grill-me\.md:\d+: pins a model \(model: "opus"\); name a tier/],
@@ -338,15 +338,15 @@ const triggerRules = [
       write(r, `evals/triggers/${name}.json`, JSON.stringify({ positive: ['qxxshared'], negative: [] }));
     }
   }, /qxxone: positive ranked #2 .*tied: qxxone, qxxtwo/],
-  ['owner ties target', (r) => triggers(r, 'planning', (j) => ({ ...j, negative: [...j.negative, { prompt: 'qxzzqxzz', owner: 'writing-code' }] })), /tied.*writing-code/],
+  ['owner ties target', (r) => triggers(r, 'planning', (j) => ({ ...j, negative: [...j.negative, { prompt: 'qxzzqxzz', owner: 'implementing' }] })), /tied.*implementing/],
   ['skill without a trigger file', (r) => rm(r, 'evals/triggers/planning.json'), /planning: missing evals\/triggers\/planning\.json/],
   ['too few positive prompts', (r) => triggers(r, 'creating-skills', (j) => ({ ...j, positive: j.positive.slice(0, 4) })), /creating-skills: needs at least 5 positive prompts/],
   ['too few negative prompts', (r) => triggers(r, 'creating-skills', (j) => ({ ...j, negative: j.negative.slice(0, 1) })), /creating-skills: needs at least 2 negative prompts/],
   ['positive prompt that ranks another skill first', (r) => triggers(r, 'creating-skills', (j) => ({ ...j, positive: [...j.positive, 'The checkout test fails with a TypeError, find out why'] })), /creating-skills: positive ranked #\d+ \(> top 1\): "The checkout test fails/],
   ['negative prompt that ranks the skill first', (r) => triggers(r, 'creating-skills', (j) => ({ ...j, negative: [...j.negative, { prompt: 'Create a new skill and validate its SKILL.md' }] })), /creating-skills: negative prompt ranked this skill #1/],
   ['negative owner that is not a skill', (r) => triggers(r, 'creating-skills', (j) => ({ ...j, negative: [...j.negative, { prompt: 'Review my diff', owner: 'ghost' }] })), /creating-skills: negative owner "ghost" is not a skill/],
-  // Ranks another skill #1, debugging #2, and the named owner lower.
-  ['negative prompt that ranks the skill above its owner', (r) => triggers(r, 'debugging', (j) => ({ ...j, negative: [...j.negative, { prompt: 'Help me think through options for fixing the flaky test', owner: 'planning' }] })), /debugging: negative "Help me think through options for fixing the flaky test" ranks debugging #2 above its owner planning #\d+/],
+  // Ranks another skill #1, diagnosing #2, and the named owner lower.
+  ['negative prompt that ranks the skill above its owner', (r) => triggers(r, 'diagnosing', (j) => ({ ...j, negative: [...j.negative, { prompt: 'Help me think through options for fixing the flaky test', owner: 'planning' }] })), /diagnosing: negative "Help me think through options for fixing the flaky test" ranks diagnosing #2 above its owner planning #\d+/],
   ['rank-1 rate under the floor', (r) => triggers(r, 'creating-skills', (j) => ({ ...j, positive: [...j.positive, ...Array.from({ length: 12 }, (_, i) => ({ prompt: `The deploy script fails with exit code ${i}, find the cause`, top_k: 7 }))] })), /rank-1 rate \d+\.\d% is under the 90% floor/],
   // Two misses out of seven: the repo-wide rate stays above 90%, this skill's drops under 75%.
   ['one skill\'s rank-1 rate under the per-skill floor', (r) => triggers(r, 'creating-skills', (j) => ({ ...j, positive: [...j.positive, ...Array.from({ length: 2 }, (_, i) => ({ prompt: `The deploy script fails with exit code ${i}, find the cause`, top_k: 7 }))] })), /creating-skills: rank-1 5\/7 \(71\.4%\) is under the 75% per-skill floor/],

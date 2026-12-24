@@ -7,8 +7,8 @@
   "plugins": [
     {
       "name": "legion",
-      "description": "General-purpose skills for brainstorming, planning, orchestration and skill creation. Engineering skills for writing code, debugging, infrastructure operations and security audits.",
-      "version": "4.3.0",
+      "description": "General-purpose skills for brainstorming, planning, orchestration and skill creation. Engineering skills for implementation, diagnosis, operations and security reviews.",
+      "version": "5.0.0",
       "source": "./",
       "author": {
         "name": "Ông Tùng Dương"

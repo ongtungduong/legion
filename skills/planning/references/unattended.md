@@ -20,7 +20,7 @@ rules: a person who is present is cheaper to ask than a rule is to write.
 
 | Part | In an unattended plan | Why |
 |---|---|---|
-| Header | `**Run:** unattended`, and the run log: the ledger `.legion/runs/<topic>/ledger.md` that `legion:orchestrating-subagents` keeps | The doer must know no one will answer, and where to leave what happened; one file, so the run's state never splits in two |
+| Header | `**Run:** unattended`, and the run log: the ledger `.legion/runs/<topic>/ledger.md` that `legion:orchestrating` keeps | The doer must know no one will answer, and where to leave what happened; one file, so the run's state never splits in two |
 | Size | Even a small plan keeps Global constraints (for the stop rules), Assumptions, and `After the run` | Those are where the doer looks when something goes wrong |
 | Checks (step 2) | For each task, name the check the doer runs itself. A task with no such check gets an earlier task that builds one, when that can run unattended; otherwise it moves to `After the run` | Without a check that exposes a poor result, the doer reports done on work nobody verified |
 | Done when | A command or check the doer runs, with its expected result. A review or sign-off does not qualify. Outside software, a check on the result qualifies: the file exists, has the required sections, the totals match | No one is there to accept the result |
@@ -34,7 +34,7 @@ rules: a person who is present is cheaper to ask than a rule is to write.
 Copy these into Global constraints:
 
 - A task that still fails its Done check after the escalation order of
-  `legion:orchestrating-subagents` (a way to verify, then effort, then the
+  `legion:orchestrating` (a way to verify, then effort, then the
   next tier), whose assumption signal fires, or that is too big for one
   context is **parked**: write the reason to the run log, park every task
   that depends on it, and keep running the tasks that do not. That
@@ -60,7 +60,7 @@ the user authorizes in one multi-select question, or as lettered options
 in text when the host lacks multi-select.
 
 After approval, say how the run starts: in a fresh session, load
-`legion:orchestrating-subagents` and supply the approved plan's path.
+`legion:orchestrating` and supply the approved plan's path.
 On Claude Code, call the Skill tool with that name. On Codex, read and
 follow its installed `SKILL.md` at the location the session lists. Use a
 permission mode that lets the tools the tasks need run without a prompt. A

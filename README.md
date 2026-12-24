@@ -6,7 +6,7 @@ method for the kinds of work that go wrong when improvised: deciding what to
 do, laying out how to get it done, building it checks first, finding why
 something broke, maintaining live systems, and auditing its security. Four skills are general-purpose
 and fit any kind of work: `brainstorming`, `planning`,
-`creating-skills`, and `orchestrating-subagents`. The others serve engineering work: software,
+`creating-skills`, and `orchestrating`. The others serve engineering work: software,
 infrastructure, data, and security.
 
 Based on [superpowers](https://github.com/obra/superpowers), with material from
@@ -26,14 +26,14 @@ from [cloudflare/security-audit-skill](https://github.com/cloudflare/security-au
   what it depends on, what may run beside it, and a checkable done line,
   worked back from the done state with a pre-mortem. For software it reads
   the repo (commands, real paths, deploy style) and keeps every step green
-  with staged rollouts. `orchestrating-subagents` then decides how those
+  with staged rollouts. `orchestrating` then decides how those
   tasks run: inline or on subagents, on which tier and effort, in which
   parallel group, with every result verified.
-- **Writing code, spec-first and test-first.** `writing-code` protects existing
+- **Implementation, spec-first and test-first.** `implementing` protects existing
   callers, proves each new behavior with a failing check and builds one slice
-  at a time. It loads [specialized guidance](skills/writing-code/references/providers.md)
+  at a time. It loads [specialized guidance](skills/implementing/references/providers.md)
   only when needed. All four external collections are optional.
-- **Debugging starts from a loop that shows the failure** (a reproduction, or
+- **Diagnosis starts from a loop that shows the failure** (a reproduction, or
   an evidence timeline for a system you cannot re-run) before any hypothesis,
   and ends with a control against recurrence.
 - **Operations and security reviews.** `operating` checks dependencies and
@@ -161,8 +161,17 @@ One copy serves both hosts, and `npx skills update -g -y` updates it. If
 OpenCode does not expand `~`, use the absolute path. Untested on a live
 OpenCode install.
 
+**Upgrading from 4.x** — Update explicit skill calls and saved prompts.
+There are no aliases for the old names.
+
+| Before | Now |
+|---|---|
+| `debugging` | `legion:diagnosing` |
+| `writing-code` | `legion:implementing` |
+| `orchestrating-subagents` | `legion:orchestrating` |
+
 **Upgrading from 2.x:** 3.0.0 removes `finding-skills` and the SessionStart hook;
-the subagent tier table now lives in `orchestrating-subagents`.
+the subagent tier table now lives in `orchestrating`.
 
 **Upgrading from 0.x:** 1.0.0 renames `using-legion` to `finding-skills`,
 `writing-plans` to `planning`, and `systematic-debugging` to `debugging`, and
@@ -188,17 +197,21 @@ gitignored. Legion's own repo ignores all of it.
 | `brainstorming` | General-purpose | Any open-ended topic: intent, approaches, grill-me driven by thinking lenses, design doc |
 | `planning` | General-purpose | A settled goal to small concrete tasks in dependency order, each with inputs, dependencies, and a done check, worked back from the done state, pre-mortem; for software, read from the repo with each step green and staged rollouts |
 | `creating-skills` | General-purpose | Creating and validating skills against agentskills.io |
-| `orchestrating-subagents` | General-purpose | How tasks run, the tasks of a plan or a fan-out: a tier and effort per piece by the cost of a wrong answer, self-contained briefs, parallel dispatch, verified results, escalation; multi-model setups using the active host’s available models |
-| `writing-code` | Engineering | Writing and changing code spec-first and test-first: criteria (new, unchanged, my calls) as checks, deltas against living specs, red before green in slices, coding standards, spec folded on ship |
-| `debugging` | Engineering | Root cause of a problem in software, infrastructure, or data, with a control against recurrence |
-| `operating` | Engineering | Maintain existing systems with optional [first-party skills](skills/operating/references/providers.md), review security and triage findings |
+| `orchestrating` | General-purpose | Run dependent or independent tasks inline or with subagents, verify each result and check the combined outcome |
+| `diagnosing` | Engineering | Prove why a system failed, identify contributing causes and recommend controls against recurrence |
+| `implementing` | Engineering | Build and test changes to code, configuration, infrastructure definitions and data transformations |
+| `operating` | Engineering | Inspect and maintain systems, verify live changes, review security and triage risk with optional [first-party skills](skills/operating/references/providers.md) |
+
+For a migration, use `implementing` to write it, `operating` to apply it
+and verify the target, and `diagnosing` to investigate an unexpected failure.
+Use only the steps the request needs.
 
 ## Development
 
-The [source registries](upstream/README.md) track 26 operating sources
-and four writing-code collections. Run `npm run check:upstream` for operating
-or `npm run check:upstream -- writing-code` for writing-code. Both network
-checks run separately from the offline tests.
+The [source registries](upstream/README.md) track optional upstream guidance.
+Run `npm run check:upstream` for `operating` or add `-- implementing` or
+`-- diagnosing` for the other engineering skills. These network checks run
+separately from the offline tests.
 
 ```bash
 npm test                 # validate + validate:spec + trigger evals + hook, script, and shellcheck tests

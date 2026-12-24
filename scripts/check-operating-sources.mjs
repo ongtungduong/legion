@@ -22,13 +22,13 @@ const writing = {
 };
 
 export function registry(text, skill = 'operating') {
-  if (skill !== 'operating' && skill !== 'writing-code') throw Error('Unknown source registry: ' + skill);
-  const publishers = skill === 'writing-code' ? writing : operating;
+  if (skill !== 'operating' && skill !== 'implementing') throw Error('Unknown source registry: ' + skill);
+  const publishers = skill === 'implementing' ? writing : operating;
   const seen = new Set();
   const rows = text.split(/\r?\n/).filter(line => !/^\s*(#|$)/.test(line)).map(line => {
     const [name, url, roots, pin, license, extra] = line.trim().split(/\s+/);
     let approved;
-    if (skill === 'writing-code') approved = url === `https://github.com/${writing[name]}.git`;
+    if (skill === 'implementing') approved = url === `https://github.com/${writing[name]}.git`;
     else if (name === 'gitlab') approved = url === 'https://gitlab.com/gitlab-org/ci-cd/gitlab-ci-skill.git';
     else approved = url?.match(/^https:\/\/github\.com\/([\w-]+)\/[\w.-]+\.git$/)?.[1] === publishers[name];
     if (!Object.hasOwn(publishers, name) || !approved ||
@@ -51,13 +51,13 @@ export function matches(roots, path) {
   });
 }
 
-// debugging reuses operating's reviewed pins: only rows its guide links, and only skill names operating already maps.
+// diagnosing reuses operating's reviewed pins: only rows its guide links, and only skill names operating already maps.
 export function subset(operatingRows, operatingGuide, guide) {
   const linked = guide.split('\n').filter(line => line.startsWith('| [')).map(line => line.match(/\]\(([^)]+)\)/)?.[1]);
   const rows = [];
   for (const link of linked) {
     const row = operatingRows.find(r => r.url.slice(0, -4) === link);
-    if (!row) throw Error('Unreviewed debugging source: ' + link);
+    if (!row) throw Error('Unreviewed diagnosing source: ' + link);
     const allowed = hints(operatingGuide, row);
     const extra = hints(guide, row).filter(name => !allowed.includes(name));
     if (extra.length) throw Error('Skill not in the operating guide: ' + extra.join(', '));
@@ -152,11 +152,11 @@ function inspect(row, guide, cache) {
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const read = file => readFileSync(join(ROOT, file), 'utf8');
   const args = process.argv.slice(2);
-  const skill = ['writing-code', 'debugging'].includes(args[0]) ? args.shift() : 'operating';
+  const skill = ['implementing', 'diagnosing'].includes(args[0]) ? args.shift() : 'operating';
   const guide = read(`skills/${skill}/references/providers.md`);
-  if (args.length && (args.length !== 2 || args[0] !== '--cache')) throw Error('Usage: npm run check:upstream [-- [writing-code|debugging] [--cache <bare-repos>]]');
+  if (args.length && (args.length !== 2 || args[0] !== '--cache')) throw Error('Usage: npm run check:upstream [-- [implementing|diagnosing] [--cache <bare-repos>]]');
   if (args.length) console.log('Offline comparison against local Git snapshots');
-  const rows = skill === 'debugging'
+  const rows = skill === 'diagnosing'
     ? subset(registry(read('upstream/operating.sources')), read('skills/operating/references/providers.md'), guide)
     : registry(read(`upstream/${skill}.sources`), skill);
   for (const row of rows) {
