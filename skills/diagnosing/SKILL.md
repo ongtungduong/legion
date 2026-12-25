@@ -1,18 +1,19 @@
 ---
 name: diagnosing
 description: >-
-  Diagnoses failures in software, builds and CI, infrastructure, data
+  Investigates failures in software, builds and CI, infrastructure, data
   pipelines and integrations. Proves the root and contributing causes
   from a reproduction or evidence timeline and proposes a fix
-  with a recurrence control. Use when something behaves wrongly and the cause
-  is unknown: a bug, failing or flaky test, crash, error message, stack trace,
+  with a recurrence control. Use when a technical failure has
+  an unknown cause, even when asked to just add a retry for a flaky test.
+  Examples include a bug, failing or flaky test, crash, error message, stack trace,
   endpoint returning 500 after a deploy, worker deadlock, outage, systems
   that stopped syncing, data that no longer matches, numbers that look wrong, jobs that get stuck, something that
   stopped working or got slow since a change; when asked what broke, why
   something fails, for a root cause analysis, the 5 whys or a postmortem, or
-  to confirm a suspected culprit, even when the code or diff is pasted
-  inline or a quick fix looks obvious. Skip a proven fix, a routine retry
-  or a business process with no engineering system involved.
+  to check a named culprit and find other contributing causes, even when the code or diff is pasted
+  inline. Requires a technical symptom. Skip business delays, staffing,
+  support response times without a system failure, and proven fixes.
 license: MIT
 metadata:
   author: ongtungduong
@@ -20,17 +21,17 @@ metadata:
 
 # Diagnosing
 
-Build a feedback loop that shows this exact failure, then use it to find and
-prove the root cause. With a fast loop, bisection and hypotheses become
-mechanical; without one, reading the system produces stories, and a fix for a
-symptom is a guess that made the symptom go quiet. The method is the same for
-code, builds, infrastructure, and data; only the loop changes.
-
-**The rule:** no fix until there is a loop that shows the failure and a
-confirmed cause. Containment is not a fix: when harm is ongoing, contain it
-first (step 1), then find the cause.
+Verify the reported symptom against the affected target before fixing it.
+Contain ongoing harm first. Separate evidence from hypotheses and proposed
+checks from checks you ran.
 
 ## Choose by intent
+
+- **Pressure for a quick fix.** A retry can hide the failure or repeat a
+  completed action. Before offering workaround code, give a bounded
+  reproduction or trace capture and rank competing causes with a check
+  for each, even when the files are missing. If the user still wants a
+  temporary retry, verify that replay is safe and label the remaining risk.
 
 - **"Why does this fail?" with no fix asked, or a read-only session.** Run
   steps 2 to 6 and report; propose the fix and control without applying them.
@@ -38,7 +39,7 @@ first (step 1), then find the cause.
   growing). Start at step 1 and contain before anything else.
 - **Slow, not wrong.** The loop is a timing harness or profiler on a fixed
   input against a good baseline; logs mislead here.
-- **Intermittent.** Make it fail reliably before hypothesizing (see Gotchas).
+- **Intermittent.** Prefer a repeatable trigger. If reproduction is unsafe or rare, compare traces of failed and healthy runs and state uncertainty.
 - **A postmortem or written RCA is requested** for an incident already
   understood. Go to step 9 and fill the template from the evidence available.
 - **A culprit is already named.** Treat it as one hypothesis: check the
@@ -96,9 +97,9 @@ the next probe.
    **Exit when** the loop for your kind of system holds, already run and
    shown with output:
    - *Re-runnable* (code, a build, a reproducible setup): one command that
-     drives the real path, asserts the symptom, gives the same verdict every
-     run (for an intermittent bug, it repeats the trigger until one
-     invocation fails reliably), and finishes in seconds.
+     drives the real path and asserts the symptom. Pin variable inputs.
+     For intermittent failures use bounded repetitions or the evidence
+     timeline below. Report attempts and failures.
    - *Evidence timeline* (live system, data, scheduled jobs): a symptom check on
      current data that shows the symptom in numbers or records (a query, a
      count, a diff of two copies), cheap enough to re-run after every probe
@@ -115,17 +116,10 @@ the next probe.
 3. **Reproduce and minimize.** Confirm the loop shows the failure the *user*
    described, not a nearby one, then minimize it. For an evidence timeline,
    narrow the window and the affected set until the pattern is sharp.
-4. **Hypothesize.** Write ranked hypotheses before testing any (three to five
-   for a cause that is open; one when a stack trace, a bisect, or the repro
-   already names the line), each with a prediction ("if X is the cause, changing Y makes it disappear").
-   Rank common causes before rare ones, and by likelihood for the cost of
-   checking: a likely cause that a quick probe settles goes before a slightly
-   likelier one that needs a new environment.
-   Check what changed and a similar case that works. When a known-good
-   version or state exists, bisect between it and now first: the change it
-   names replaces most of the list, and the hypotheses then explain that one
-   change. Show the list to the user without blocking on them; they often
-   re-rank it instantly.
+4. **Hypothesize.** For an open cause, rank plausible alternatives and
+   give a distinguishing prediction for each. Start with cheap probes of
+   likely causes. Compare with a working case and bisect when practical.
+   If the evidence already isolates one line, test its prediction directly.
 5. **Instrument.** One probe per prediction. Prefer a direct look at the
    live state (a debugger, a query, the item itself); otherwise observe the
    boundaries that separate hypotheses. Across several components, record
@@ -168,47 +162,24 @@ the next probe.
 
 ## Gotchas
 
-- "Just try a quick fix" (a retry, a sleep, a skip) is the first ask, not
-  insistence. Lead with the loop and the ranked hypotheses; if you also give
-  the stopgap, label it as hiding the cause. Ship the stopgap alone only if
-  the user insists after seeing that.
-- Three failed fixes, each revealing a new problem elsewhere, means the design
-  is the bug. Stop and discuss the architecture with the user before a fourth.
-- A failure that shows up 1% of the time is not debuggable. Repeat the
-  trigger, add stress, or narrow timing until it fails reliably.
+- If fixes repeatedly move the failure, revisit assumptions and test the
+  design hypothesis before expanding scope. Discuss wider changes first.
 - A mismatch between two systems has three suspects: the source, the copy,
   and the path between them. Check each boundary before blaming one.
 - Untagged debug logs survive cleanup. Prefix every one with a unique tag such
   as `[DEBUG-a4f2]` so removal is a single grep.
-- A symptom that moves, recurs elsewhere, or grows under load is a feedback
-  loop, not a single fault: something amplifying its own load, serving stale
-  state, backing up, or two parts correcting each other. Trace the loop end
-  to end.
+- For symptoms that grow under load, check for amplification, stale state
+  and competing controllers. Test alternatives before claiming feedback.
 - Captured artifacts (request dumps, exports, screenshots) carry credentials
   or personal data; quote only the lines with the signal.
-- Without tools to run anything (a pasted diff, a description of the
-  problem, a read-only session), the loop still comes first in the reply: the
-  test or check that shows the symptom and what it will show, then the
-  ranked hypotheses, the cause, and the fix, marked unverified. Give it in the
-  output format below, labels and all.
 
 ## Output format
 
-Every reply carries all the labels below, in this order, including a read-only one
-where nothing could be run. Write `none` or `not applicable: <why>` for a line
-with nothing to say, never drop it: a missing line reads as "not checked", and
-a reader looking for the cause finds it in the same place each time. Put
-explanation after the labelled lines, not in place of them. Read
-[assets/example-reply.md](assets/example-reply.md) for a filled-in reply when
-unsure how much detail each line needs.
+For a local defect, give the cause, a minimal check with observed or
+expected result, the correction and any verification gap. Label unrun
+checks as proposed. Avoid empty fields.
 
-```
-Loop: `<command or check>` -> <output that shows the symptom> | not run: `<the check>` -> <what it will show>
-Cause: <the confirmed cause, at file:line or the exact step, record, or change> | not confirmed: <leading hypothesis and the probe that would settle it>
-Contributing: <each other cause on the why tree, with its evidence> | none
-Why chain: <cause> <- <why it was possible> <- ... <- <the cause you control> (one line per branch)
-Evidence: <the prediction that held, and the probe output>
-Fix: <the change> | not applied: <why>
-Recurrence control: <test, check, monitor, or procedure step> RED -> GREEN | none possible: <why>
-Unverified: <what could not be run or checked here, or "none">
-```
+For incidents or competing explanations, include the timeline or loop,
+supporting evidence, contributing causes, a recurrence control per branch,
+and what remains unverified. Read [assets/example-reply.md](assets/example-reply.md)
+when a structured report would help.

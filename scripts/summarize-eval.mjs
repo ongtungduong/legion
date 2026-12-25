@@ -13,13 +13,13 @@
 // grader the plugin arm lost. What does it cost? `overhead` is the with-arm's
 // cost, turns, and time as a multiple of the no-plugin arm's.
 //
-//   node scripts/summarize-eval.mjs <result.json> <label> [--model <m>] [--force]
+//   node scripts/summarize-eval.mjs <result.json> <label> [--model <m>] [--runs <n>] [--force]
 import fs from 'node:fs';
 import path from 'node:path';
 import { ROOT, SKILLS_DIR, listSkills } from './lib/skills.mjs';
 import { OUTCOME_KINDS, kindOf, loadGraderKinds } from './lib/grader-kinds.mjs';
 
-const USAGE = 'usage: node scripts/summarize-eval.mjs <result.json> <label> [--model <model>] [--force]';
+const USAGE = 'usage: node scripts/summarize-eval.mjs <result.json> <label> [--model <model>] [--runs <n>] [--force]';
 const fail = (msg) => { console.log(`ERROR ${msg}`); process.exit(1); };
 
 // --- Arguments --------------------------------------------------------------
@@ -27,8 +27,13 @@ const args = process.argv.slice(2);
 const positional = [];
 let model = null;
 let force = false;
+let runsOverride;
 for (let i = 0; i < args.length; i++) {
   if (args[i] === '--force') force = true;
+  else if (args[i] === '--runs') {
+    runsOverride = Number(args[++i]);
+    if (!Number.isSafeInteger(runsOverride) || runsOverride < 1) fail('--runs needs a positive integer');
+  }
   else if (args[i] === '--model') model = args[++i] ?? fail(`--model needs a value\n${USAGE}`);
   else positional.push(args[i]);
 }
@@ -61,7 +66,7 @@ const runMean = (runs, key, places) => round(mean(runs.map((r) => r[key]).filter
 
 function arm(runs) {
   if (!Array.isArray(runs) || !runs.length) return null;
-  const scored = runs.filter((r) => !r.error && r.graders?.some((g) => g.scored !== false && typeof g.passed === 'boolean'));
+  const scored = runs.filter((r) => !r.error && Number.isFinite(r.score) && r.graders?.some((g) => g.scored !== false && typeof g.passed === 'boolean'));
   return {
     runs: runs.length,
     errors: runs.filter((r) => r.error).length,
@@ -74,11 +79,27 @@ function arm(runs) {
   };
 }
 
-function observations(runs, name) {
+function observations(runs, name, routing) {
   const verdicts = (runs ?? []).filter((r) => !r.error)
-    .map((r) => r.graders?.find((g) => g.name === name)?.passed)
+    .map((r) => r.graders?.find((g) => g.name === name && (routing || g.scored !== false))?.passed)
     .filter((passed) => typeof passed === 'boolean');
   return { observed: verdicts.length, passes: verdicts.length ? verdicts.filter(Boolean).length : null };
+}
+
+// Capture at run time, never infer the measured revision from a later checkout.
+const inventoryPath = input + '.inventory.json';
+let inventory;
+if (fs.existsSync(inventoryPath)) {
+  let data;
+  try { data = JSON.parse(fs.readFileSync(inventoryPath, 'utf8')); }
+  catch { fail('cannot parse run inventory'); }
+  if (!/^\d+\.\d+\.\d+$/.test(data?.version) || !/^[a-f0-9]{40,64}$/.test(data.commit) ||
+      typeof data.dirty !== 'boolean' ||
+      !['pluginSha256', 'inputsSha256', 'gradersSha256'].every(k => /^[a-f0-9]{64}$/.test(data[k]))) {
+    fail('invalid run inventory');
+  }
+  const { version, commit, dirty, pluginSha256, inputsSha256, gradersSha256 } = data;
+  inventory = { version, commit, dirty, pluginSha256, inputsSha256, gradersSha256 };
 }
 
 const { kinds } = loadGraderKinds();
@@ -90,29 +111,48 @@ const outcomeRates = []; // { id, skill, kind, with, without } per lift or guard
 const skillNames = (fs.existsSync(SKILLS_DIR) ? listSkills() : []).sort((a, b) => b.length - a.length);
 const skillOf = (caseName) => skillNames.find((s) => caseName.startsWith(`${s}-`)) ?? caseName.split('-')[0];
 
+const BAR = 0.66;
 const cases = result.cases
   .map((c) => {
     const withArm = arm(c.arms?.with);
     const withoutArm = arm(c.arms?.without);
     const runs = c.arms?.with?.length ?? 0;
+    // Claude 2.1.358 retains the case default even when --runs overrides it.
+    const expected = runsOverride ?? c.runsPerCase ?? runs;
+    const pairedRun = result.suite?.ablation === 'with-without' || Boolean(withoutArm);
+    const complete = a => a && a.runs === expected && a.scored === expected;
+    let incomplete = !complete(withArm) || (pairedRun && !complete(withoutArm));
     const graders = {};
+    const rates = [];
     for (const g of [...(c.graders ?? [])].sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0))) {
       const kind = kindOf(kinds, c.name, g);
-      const w = observations(c.arms?.with, g.name);
-      const b = observations(c.arms?.without, g.name);
+      const w = observations(c.arms?.with, g.name, kind === 'routing');
+      const b = observations(c.arms?.without, g.name, kind === 'routing');
       const entry = { kind, with: w.passes, without: b.passes, observedWith: w.observed, observedWithout: b.observed };
       graders[g.name] = entry;
       kindCounts[kind] += 1;
+      if (w.observed !== expected || (pairedRun && kind !== 'routing' &&
+          g.arm !== 'with' && b.observed !== expected)) incomplete = true;
       if (OUTCOME_KINDS.includes(kind) && entry.with !== null && entry.without !== null) {
-        outcomeRates.push({ id: `${c.name}/${g.name}`, skill: skillOf(c.name), kind, with: w.passes / w.observed, without: b.passes / b.observed });
+        rates.push({ id: `${c.name}/${g.name}`, skill: skillOf(c.name), kind, with: w.passes / w.observed, without: b.passes / b.observed });
       }
+    }
+
+    const unclassified = Object.values(graders).some(g => g.kind === 'unclassified');
+    const eligible = !incomplete && !unclassified;
+    let status = incomplete ? 'incomplete' : 'inconclusive';
+    if (eligible) {
+      outcomeRates.push(...rates);
+      status = withArm.meanScore >= BAR ? 'passed' : 'failed';
     }
     return {
       name: c.name,
+      status,
+      expected,
       runs,
       with: withArm,
       without: withoutArm,
-      delta: Number.isFinite(withArm?.meanScore) && Number.isFinite(withoutArm?.meanScore)
+      delta: eligible && Number.isFinite(withArm?.meanScore) && Number.isFinite(withoutArm?.meanScore)
         ? round(withArm.meanScore - withoutArm.meanScore) : null,
       graders,
     };
@@ -162,13 +202,15 @@ const overhead = { cases: paired.length, cost: ratio('costUsd'), turns: ratio('t
 // docs/evals.md's bar: a case passes at a mean score of 2 of 3. The CLI compares
 // with 0.67 and fails 2/3 = 0.6667, so its casesPassed undercounts; atBar is
 // the number docs/evals.md quotes.
-const BAR = 0.66;
+
 const judgeCost = result.cases.reduce((sum, c) => sum + [...(c.arms?.with ?? []), ...(c.arms?.without ?? [])]
   .reduce((s, r) => s + (typeof r.judgeCostUsd === 'number' ? r.judgeCostUsd : 0), 0), 0);
 
 const agg = result.aggregates ?? {};
 const summary = {
-  schemaVersion: 4,
+  schemaVersion: 5,
+  inventory,
+  runsOverride,
   label,
   claudeVersion: result.claudeVersion ?? null,
   model,
@@ -182,8 +224,8 @@ const summary = {
   bar: BAR,
   totals: {
     cases: agg.casesTotal ?? cases.length,
-    passed: cases.some((c) => c.with && c.with.scored < c.with.runs) ? null : agg.casesPassed ?? null,
-    atBar: cases.filter((c) => c.with && c.with.meanScore >= BAR).length,
+    passed: result.partial || cases.some(c => ['incomplete', 'inconclusive'].includes(c.status)) ? null : agg.casesPassed ?? null,
+    atBar: cases.filter((c) => c.status === 'passed').length,
     meanDelta: round(mean(cases.map((c) => c.delta).filter(Number.isFinite))),
     graders: kindCounts,
     lift,

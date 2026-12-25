@@ -55,14 +55,15 @@ secret_name() {
   return 1
 }
 
-# secret_glob <glob>: true when a search glob selects .env files.
+# secret_glob <glob>: true when a positive glob explicitly selects a sensitive filename.
 secret_glob() {
+  case "$1" in '!'*) return 1 ;; esac
   local base="${1##*/}"
   case "$base" in
     .env.example* | .env.sample* | .env.template*) return 1 ;;
     .env*) REPLY=".env files"; return 0 ;;
   esac
-  return 1
+  secret_name "$base"
 }
 
 # heavy_target <path>: true when the path IS node_modules, dist, or build (its
@@ -84,7 +85,7 @@ heavy_target() {
 heavy_glob_re='(^|\*\*/)(node_modules|dist|build)(/([^/]*))?(/|$)'
 heavy_glob() {
   case "$1" in '!'*) return 1 ;; esac
-  if [[ $1 =~ $heavy_glob_re ]]; then
+  if [[ ${1#./} =~ $heavy_glob_re ]]; then
     local folder="${BASH_REMATCH[2]}" first="${BASH_REMATCH[4]}"
     case "$first" in ''|*'*'*|*'?'*|*'['*|*'{'*) REPLY="$folder"; return 0 ;; esac
   fi
@@ -128,6 +129,8 @@ bash_segment() {
       esac
       continue
     fi
+    # Redirections are checked separately in scan_command.
+    [ "$executable" = echo ] && continue
     if [ -z "$is_scanner$seen_grep" ]; then
       [ -z "$secret" ] && secret_name "$word" && secret="$REPLY"
       continue

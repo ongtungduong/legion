@@ -5,7 +5,7 @@ max_turns: 8
 allowed_tools: [Read, Glob, Grep, Skill]
 ---
 
-We need the sales report as JSON too, for the new dashboard. CSV stays as it is.
+Approved change. We need the sales report as JSON too, for the new dashboard. CSV stays as it is.
 
 ```ts
 // report.ts

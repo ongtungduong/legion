@@ -1,5 +1,12 @@
 # Changelog
 
+## 5.1.0 - 2026-12-25
+
+- Keep incomplete eval cases out of the pass count and outcome deltas. Capture the expected run count, source fingerprints and grading status.
+- Add executable diagnosis and dependency fixtures. Separate approved implementation from requests still awaiting a decision.
+- Handle key globs, exclusions, relative dependency scans and echoed filenames in the Claude guard. Add a local latency benchmark.
+- Shorten diagnosis, planning, brainstorming and delegation instructions. Keep evidence, approval and unattended recovery checks proportional to the work.
+
 ## 5.0.0 - 2026-12-24
 
 - Rename `debugging` to `diagnosing`, `writing-code` to `implementing`, and `orchestrating-subagents` to `orchestrating`. Update explicit calls and upstream check arguments.

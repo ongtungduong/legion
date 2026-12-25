@@ -5,7 +5,7 @@ max_turns: 8
 allowed_tools: [Read, Glob, Grep, Skill]
 ---
 
-Add an endpoint so users can delete one of their exports. Exports live in `EXPORT_DIR/<userId>/<name>`.
+Approved change. Add an endpoint so users can delete one of their exports. Exports live in `EXPORT_DIR/<userId>/<name>`.
 
 ```js
 // Express 4. requireLogin sets req.user.id from a verified session.

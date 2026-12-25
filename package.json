@@ -1,6 +1,6 @@
 {
   "name": "legion",
-  "version": "5.0.0",
+  "version": "5.1.0",
   "private": true,
   "description": "Legion: general-purpose and engineering skills plugin for Claude Code and Codex",
   "type": "module",
@@ -11,6 +11,8 @@
     "validate:spec": "node scripts/validate-spec.mjs",
     "evals:triggers": "node scripts/trigger-evals.mjs",
     "evals:summarize": "node scripts/summarize-eval.mjs",
+    "evals:inventory": "node scripts/eval-inventory.mjs",
+    "bench:guard": "node scripts/bench-guard.mjs",
     "test:hooks": "bash tests/hooks/test-guard.sh",
     "test:scripts": "node --test \"tests/**/*.test.{mjs,cjs}\"",
     "test:shell": "node scripts/shellcheck.mjs",

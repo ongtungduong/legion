@@ -45,32 +45,18 @@ at step 2 and apply it at steps 5, 6, 8, and 9: every decision a person
 would make during the run is made before approval. Without that request, do
 not use it: a person who is present is cheaper to ask.
 
-## Backward planning and the lenses
-
-The method that carries the lenses is **backward planning**: from the done
-state, ask "what must be true just before this?" milestone by milestone back
-to today, then turn the chain forward, estimate it, and detail it to the
-horizon. Read [references/backward-planning.md](references/backward-planning.md)
-and run its procedure at step 3.
-
-Fifteen lenses in five groups: *outcome and backward* (begin with the end,
-outcome vs. output, definition of done), *execution* (working state, shared
-decisions first, reversible change), *prioritization and trade-off* (saying
-no, leverage, critical path), *realism and risk* (planning fallacy,
-pre-mortem, buffer), *adaptive and iterative* (plan as compass, rolling
-wave, checkpoints). Use each where it changes a task, the order, or an
-estimate, and drop it where it does not; they are not headings in the plan.
-Read [references/lenses.md](references/lenses.md) for the table of what each
-lens forces and the steps it applies to, and for its procedure when it needs
-depth.
-
-
 ## Plan size
 
-| Size | When | What applies |
-|---|---|---|
-| Small | One coherent change or deliverable: up to about five tasks, one team or doer, nothing irreversible, done within days | Done state, `Not doing`, Checks, and the task list. The task order is the critical path; buffer is one line; no rolling wave; the only checkpoint is the end. Pre-mortem: one or two reasons. Template header: Goal, Done state, Source, Checks, Not doing; drop the other header fields and the sections that would stay empty. An unattended small plan also keeps what `references/unattended.md` lists |
-| Project | Several deliverables, teams, or systems, an irreversible step, several people or agents, outside dependencies, or weeks of work | Everything in this skill and the full template |
+For one reversible deliverable with one doer and no outside dependencies,
+use the short path after the direction check and steps 1–2. Record the goal,
+done state, exclusions, checks and ordered tasks. Give each task the inputs,
+scope, dependencies, output and verification needed for a fresh start.
+Check the likeliest failure, preserve existing plans, save as in step 6
+and hand off in step 9. Keep all unattended gates when requested.
+
+For projects with coordination or irreversible commitments, use the full
+workflow. Read [references/lenses.md](references/lenses.md) when a risk,
+trade-off or estimate needs deeper analysis.
 
 ## Workflow
 
@@ -91,8 +77,7 @@ needs the cause.
 
 1. **Scope check and size.** If the work covers several independent streams,
    propose one plan per stream; each must deliver something usable alone.
-   Then say the plan's size (table above); it sets how much of steps 3 to 8
-   applies. If the work grows mid-plan, step up a size.
+   Use the full workflow if new dependencies or risks emerge.
 2. **Read the facts before planning.** Tasks written from the goal alone
    name things that do not exist, checks nobody runs, and changes the
    surroundings cannot absorb. Read, and record what you found:
@@ -170,14 +155,9 @@ needs the cause.
    line. Place a checkpoint every two or three tasks and at each milestone:
    the whole checked end to end, and a review before the next tasks (in an
    unattended plan, an automated gate under its stop rules).
-7. **Pre-mortem.** Assume the plan was carried out exactly and the goal still
-   failed. List five or more candidate reasons, each naming the task,
-   decision, party, or assumption at fault, and rate each for likelihood and
-   damage (high, medium, low). Keep the three with the highest likelihood
-   times damage (one or two for a small plan) in the plan's `Pre-mortem`
-   section with their ratings, and give each a countermeasure: a check in
-   its owning task, a Watch point, a reordered task, a staged change,
-   buffer, or a question for the user at hand-off.
+7. **Pre-mortem.** Assume execution succeeded but the goal failed. Rank
+   plausible reasons by likelihood and damage. For each material risk,
+   add a countermeasure to its task or raise the decision at hand-off.
 8. **Self-review, then fix inline:**
    - [ ] every requirement maps to a task or to `Not doing`, and every
          task's Done line names the requirement it serves;

@@ -218,8 +218,10 @@ npm test                 # validate + validate:spec + trigger evals + hook, scri
 npm run validate         # repo structure: links, README, manifests, versions
 npm run validate:spec    # skills against agentskills.io (needs python3)
 npm run evals:triggers   # vocabulary routing (TF-IDF)
+npm run evals:inventory  # suite counts and source fingerprints
+npm run bench:guard      # local Bash hook latency
 claude plugin validate . --strict
-claude plugin eval . --no-publish --model sonnet --threshold 0.66 -j 3   # behavioral, costs tokens
+claude plugin eval . --no-publish --model sonnet --case diagnosing-fires-on-what-broke  # paid smoke test
 ```
 
 Contributor rules: [AGENTS.md](AGENTS.md). Open work: [docs/roadmap.md](docs/roadmap.md).

@@ -45,7 +45,7 @@ function tempRoot(kinds = KINDS) {
 }
 
 const EXPECTED = {
-  schemaVersion: 4,
+  schemaVersion: 5,
   label: 'full',
   claudeVersion: '9.9.9',
   model: 'sonnet',
@@ -58,7 +58,7 @@ const EXPECTED = {
   bar: 0.66,
   totals: {
     cases: 2,
-    passed: 1,
+    passed: null,
     atBar: 1,
     meanDelta: 0.5,
     graders: { lift: 1, guard: 1, protocol: 1, routing: 2, unclassified: 0 },
@@ -72,6 +72,8 @@ const EXPECTED = {
   cases: [
     {
       name: 'alpha-fires',
+      status: 'passed',
+      expected: 3,
       runs: 3,
       with: { runs: 3, errors: 0, scored: 3, passRate: 0.6667, meanScore: 0.8333, costUsd: 0.2, turns: 6, seconds: 20 },
       without: { runs: 3, errors: 0, scored: 3, passRate: 0, meanScore: 0.3333, costUsd: 0.1, turns: 2, seconds: 10 },
@@ -85,6 +87,8 @@ const EXPECTED = {
     },
     {
       name: 'zeta-stays-quiet',
+      status: 'incomplete',
+      expected: 2,
       runs: 2,
       with: { runs: 2, errors: 0, scored: 2, passRate: 0.5, meanScore: 0.5, costUsd: 0.1, turns: 3, seconds: 5 },
       without: null,
@@ -135,7 +139,7 @@ test('an absent grader is excluded from its own denominator', () => {
   fs.writeFileSync(input, JSON.stringify(result));
   assert.equal(run(root, input, 'mixed').code, 0);
   const s = JSON.parse(fs.readFileSync(summaryPath(root, '2030-01-02-mixed.json')));
-  assert.equal(s.totals.lift.with, 1);
+  assert.equal(s.totals.lift.with, null);
   assert.equal(s.cases[0].graders.quality.observedWith, 2);
 });
 
@@ -223,4 +227,53 @@ test('fails cleanly on a missing file, invalid JSON, a wrong shape, or a bad lab
     assert.doesNotMatch(out, /\n\s+at /, `stack trace for ${args.join(' ')}`);
   }
   assert.ok(!fs.existsSync(path.join(root, 'evals', 'summaries')), 'nothing written on failure');
+});
+
+for (const problem of ['errors', 'truncated', 'missing score', 'missing baseline', 'unscored']) {
+  test(`incomplete cases cannot clear the bar: ${problem}`, () => {
+    const root = tempRoot();
+    const input = withModel(root, 'sonnet');
+    const result = JSON.parse(fs.readFileSync(input));
+    const arms = result.cases.find(c => c.name === 'alpha-fires').arms;
+    if (problem === 'errors') arms.with.slice(1).forEach(r => { r.error = 'fixture error'; });
+    if (problem === 'truncated') arms.with.length = 1;
+    if (problem === 'missing score') delete arms.with[0].score;
+    if (problem === 'missing baseline') arms.without.pop();
+    if (problem === 'unscored') arms.with[0].graders.find(g => g.name === 'quality').scored = false;
+    fs.writeFileSync(input, JSON.stringify(result));
+    assert.equal(run(root, input, 'partial').code, 0);
+    const s = JSON.parse(fs.readFileSync(summaryPath(root, '2030-01-02-partial.json')));
+    assert.equal(s.totals.atBar, 0);
+    assert.equal(s.totals.passed, null);
+    assert.equal(s.totals.lift.delta, null);
+    assert.equal(s.cases[0].status, 'incomplete');
+  });
+}
+
+test('records only allowlisted metadata from the run inventory', () => {
+  const root = tempRoot();
+  const input = withModel(root, 'sonnet');
+  const hash = 'a'.repeat(64);
+  const inventory = { version:'5.1.0', commit:'b'.repeat(40), dirty:true,
+    pluginSha256:hash, inputsSha256:hash, gradersSha256:hash };
+  fs.writeFileSync(input + '.inventory.json', JSON.stringify({...inventory, path:'/private'}));
+  assert.equal(run(root, input, 'meta').code, 0);
+  const summary = JSON.parse(fs.readFileSync(summaryPath(root, '2030-01-02-meta.json')));
+  assert.deepEqual(summary.inventory, inventory);
+  fs.writeFileSync(input + '.inventory.json', '{}');
+  assert.equal(run(root, input, 'invalid').code, 1);
+});
+
+test('an explicit CLI run count overrides stale per-case defaults', () => {
+  const root = tempRoot();
+  const input = withModel(root, 'sonnet');
+  const result = JSON.parse(fs.readFileSync(input));
+  const arms = result.cases.find(c => c.name === 'alpha-fires').arms;
+  arms.with.length = arms.without.length = 1;
+  fs.writeFileSync(input, JSON.stringify(result));
+  assert.equal(run(root, input, 'single', '--runs', '1').code, 0);
+  const s = JSON.parse(fs.readFileSync(summaryPath(root, '2030-01-02-single.json')));
+  assert.equal(s.runsOverride, 1);
+  assert.equal(s.totals.atBar, 1);
+  assert.equal(run(root, input, 'invalid', '--runs', '0').code, 1);
 });

@@ -33,13 +33,15 @@ Answer concept questions and handle mechanical edits directly.
    verification commands. Run checks as the project's gate does: the same
    package or workspace, toolchain version and command. Reuse approved
    decisions and any failing reproduction.
-2. **State what must hold.** Before editing, write observable criteria for
+2. **State what must hold.** For a small change, state the expected change and preserved behavior briefly. For a written spec, use
    New (N1), Unchanged (U1) and My calls (C1, assumptions with expected
    results). Include boundaries and misuse where relevant. Ask about choices
    that change scope. For one settled change to existing behavior, proceed
    inline. Prefer a compatible extension over inventing a new interface.
-3. **Respect approval.** For a feature, new public interface or multiple
-   changes, present a spec and stop for approval before implementation.
+3. **Respect approval.** For a new feature, public interface or several
+   changes with unresolved scope or behavior, present the choices in a spec
+   and wait for approval to avoid committing callers to guessed behavior.
+   Proceed directly when the contract is settled and implementation authorized.
    If files are unavailable, present it inline. An approved spec, design or
    plan task already authorizes its scope. For independently shippable
    capabilities, agree on the list and approve each separately.
@@ -52,7 +54,9 @@ Answer concept questions and handle mechanical edits directly.
    change. A setup error proves nothing. Rerun earlier checks and refactor
    while green. Repeat. For an existing patch, demonstrate the failure on
    the original in isolation, preserving the user's work.
-6. **Verify.** Run the full suite and required project gates. Compare the diff
+6. **Verify.** Run required project gates. Prefer the full suite. When
+   project rules allow targeted checks for isolated work, explain the scope
+   and report omissions. Compare the diff
    with the criteria for omissions, unrequested behavior and untested paths.
    Fold accepted deltas when shipping.
 
