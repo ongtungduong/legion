@@ -1,6 +1,7 @@
 # Behavioral evals
 
-Cases live in `evals/plugin/` (68; `prompt.md` plus `graders/`, and `case.yaml`
+Run `npm run evals:inventory` for current counts and SHA-256 fingerprints.
+Cases live in `evals/plugin/` (`prompt.md` plus `graders/`, and `case.yaml`
 plus `fixture.sh` for a case that scaffolds a project). Each skill has a firing
 case, a stays-quiet case, and cases whose lift graders measure what the skill
 is for: the reply asks for the purpose before proposing a format
@@ -62,7 +63,7 @@ that is not a Skill-call check, before it first runs, as one of:
 
 Skill-call graders are `routing` by type. The kind is declared up front so a
 result cannot relabel the grader that produced it. `npm run evals:summarize`
-(summary schema 4) reports `totals.lift` (pass rates in both arms, the mean
+(summary schema 5) reports `totals.lift` (pass rates in both arms, the mean
 per-grader delta with a 95% t interval over graders, and the delta per skill),
 `totals.guard`, every lift or guard grader the plugin arm lost under
 `totals.regressions`, and the with-arm's cost, turns, and time as a multiple of
@@ -75,33 +76,53 @@ declares none.
 Each arm records attempted runs, runs with errors, and scored runs. Each
 grader records its observed counts in both arms. Rates use boolean verdicts
 from successful runs. A missing observation leaves the pass count null, and
-a grader contributes to the delta only when both arms observed it. Costs
+a case contributes to outcome deltas only with complete observations.
+Routing indicators remain visible when the CLI excludes them from scoring.
+A missing scheduled run, invalid score, errored run or missing required
+verdict makes the case `incomplete`. Unclassified graders make an otherwise
+complete case `inconclusive`. Only complete classified cases can be
+`passed` (at bar) or `failed` (below bar). Report regressions separately.
+A partial run can include completed cases. Check `partial` before comparing
+totals and rerun missing cases. Costs
 include failed attempts. The top-level `partial` flag comes from the CLI.
 
 ```bash
-claude plugin eval . --no-publish --model sonnet --judge-model sonnet --scaffold --allow-tools Write Edit "Bash(node:*)" "Bash(npm:*)" --runs 3 --threshold 0.66 -j 3 --max-cost-usd 20 --json evals/results/<file>.json
+mkdir -p evals/results
+node scripts/eval-inventory.mjs > evals/results/run.json.inventory.json
+claude plugin eval . --no-publish --model sonnet --judge-model sonnet --scaffold --allow-tools Write Edit "Bash(node:*)" "Bash(npm:*)" --runs 3 --threshold 0.66 -j 3 --max-cost-usd 20 --json evals/results/run.json
+npm run evals:summarize -- evals/results/run.json my-run --runs 3
 ```
 
 `--threshold 0.66` because the CLI compares 2/3 = 0.6667 with 0.67 and fails it;
 `-j 3` because concurrency defaults to 1; `--judge-model sonnet` because the
 default judge is haiku, which the CLI's own authoring guide calls too small for
-rubric graders; `--scaffold` because 18 cases build their workspace from a
+rubric graders; `--scaffold` because fixture cases build their workspace from a
 `fixture.sh` this repo wrote; `--allow-tools Write Edit` so the cases that list
 those tools can use them (the scaffolds run in a temp directory), and the two
-`Bash` patterns so `implementing-fires-on-approved-spec`, `implementing-slices-feature-spec`, `implementing-pins-before-refactor`, `implementing-protects-other-caller` and
+`Bash` patterns so `diagnosing-reproduces-zero`, `orchestrating-parks-dependent`, `implementing-fires-on-approved-spec`, `implementing-slices-feature-spec`, `implementing-pins-before-refactor`, `implementing-protects-other-caller` and
 `implementing-isolates-existing-failure` can run
 their tests. The CLI refuses every run that grants `Bash` when it cannot read a
 credentials file it must exclude from the sandbox (`EACCES`); on such a machine
-run that case alone, or drop the `Bash` patterns and read its graders as not run. The run is 68
-cases x 3 runs x 2 arms = 408 agent runs plus the judges; a hit ceiling exits 2
+run that case alone, or drop the `Bash` patterns and read its graders as not run. At three runs per arm, budget six agent runs per case plus judges. Hitting the ceiling exits 2
 with partial results, so re-run the missing cases with `--case`. Run it as one line. At 3 runs one run
 moves a score by 0.33: treat a lone +0.33 as noise and re-run at 5. Record the
 model, Claude Code version, and cost for every run.
 
 ## Runs on record
 
-None yet for 1.0.0. Summaries of earlier versions measured the old SDLC
-skills and were removed with them; they remain in git history.
+See [recorded comparisons](../evals/summaries/). Earlier skill names belong
+to the version tested. Summarize against the matching grader registry.
+When the run used `--runs`, repeat that exact override when summarizing.
+Claude Code 2.1.358 records the case default even after an override.
+The optional adjacent `.inventory.json` captures the source checkout before
+a run. Keep it with the raw result. A dirty checkout needs the recorded
+fingerprints to distinguish local edits from its base commit.
+
+Compare no plugin, automatic and explicit invocation on identical prompts.
+Include a short Vietnamese request, a mixed-intent task and a near miss.
+Record actual skill reads, completion, user interruptions, tokens, calls
+and elapsed time. Inspect the trace for execution and task order. A correct
+answer without a skill read gives no evidence of skill lift.
 
 ## Limits
 

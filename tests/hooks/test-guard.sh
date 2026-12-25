@@ -136,4 +136,12 @@ expect deny "command after heredoc" "$(bash_json "cat <<'DOC'\nexample\nDOC\nrg 
 expect deny "strongest decision within one search" "$(bash_json 'rg foo dist node_modules')"
 padding="$(printf '%100000s' '')"
 expect ask "large Write with path after content" "{\"tool_name\":\"Write\",\"tool_input\":{\"content\":\"$padding\",\"file_path\":\"/p/.env\"}}"
+expect ask "certificate glob" '{"tool_name":"Grep","tool_input":{"glob":"*.pem"}}'
+expect ask "private key glob" '{"tool_name":"Grep","tool_input":{"glob":"**/id_ed25519"}}'
+expect allow "excluded env glob" '{"tool_name":"Grep","tool_input":{"glob":"!**/.env.*"}}'
+expect allow "excluded key glob" '{"tool_name":"Grep","tool_input":{"glob":"!**/*.key"}}'
+expect deny "relative dependency glob" '{"tool_name":"Glob","tool_input":{"pattern":"./node_modules/**"}}'
+expect allow "echo filename" "$(bash_json 'echo .env')"
+expect ask "echo redirect" "$(bash_json 'echo test > .env')"
+expect ask "echo followed by read" "$(bash_json 'echo .env; cat .env')"
 exit "$fail"

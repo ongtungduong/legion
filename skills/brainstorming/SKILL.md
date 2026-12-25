@@ -33,21 +33,9 @@ unstated decisions the way they would.
 
 ## Thinking lenses
 
-Six lenses shape what you ask and recommend, and every grill-me question
-comes from one of them. They are not passes, rituals, or
-headings in your reply: use each where it changes a question, a
-recommendation, or the scope, and drop it where it does not. Their value is
-that none gets skipped. When the user names a lens or a project needs one at
-depth, read [references/lenses.md](references/lenses.md) for its procedure.
-
-| Lens | What it forces | Steps |
-|---|---|---|
-| First principles | Goal with no solution words; what must be true; every unforced "given" gets "what forces this?"; one approach built from those truths | 3-4, 7-8 |
-| Inversion | "How would we wreck this fastest?"; each failure becomes a prevention; every recommendation carries "Wrong if", the checkable fact that would flip it | 7-9 |
-| Six hats | Facts, feelings, risks, benefits, new options, and synthesis one at a time (White, Red, Black, Yellow, Green, Blue) | 7-8 |
-| Systems | The people, stakeholders, processes, tools, data, and feedback loops the work touches, so fixing A does not break B | 3, 7-8 |
-| Second-order | "And then what?" until the chain stops changing the choice; a symptom fix with a lasting cost loses | 7-8 |
-| Impact vs. effort | Quick wins first, big bets planned, fill-ins deferred, money pits dropped; the same cut orders the grill-me frontier | 6, 8 |
+Use a lens when it changes a question, decision or risk. Read
+[references/lenses.md](references/lenses.md) for a requested lens or a
+choice that needs deeper analysis.
 
 ## Workflow
 
@@ -58,42 +46,30 @@ depth, read [references/lenses.md](references/lenses.md) for its procedure.
    or produced. Otherwise continue with step 2.
 2. **Decide whether this applies.** If everything that matters is in the
    request ("rename the flag to `--dry-run`"), skip this skill: do it and say
-   what you did. A user who explained what and why but not how still gets
-   steps 6 to 11: skip only the questions they already answered.
+   what you did. Skip questions the user has already answered.
 3. **Read before asking.** Read whatever already exists for the topic: what
    the user pointed at, documents, data, prior decisions, the current process
    or system, code if there is any, and any glossary or decision records in that area,
    until you can explain how things work today. What you read is fact for the
    comparison. Never ask what the material already answers or reopen what the
    user already decided.
-4. **Draw out intent, one question per message**, in the user's words. Ask
-   only what you cannot infer: when the request or the material already
-   shows the why, play it back as your reading (step 5) instead of asking.
-   Until you know the why, ask open questions with no options attached. After that,
-   propose concretely with your reason instead of asking. Ground to cover:
-   intent and why now, who it is for, goals/non-goals/anti-goals, what exists
-   and what was tried. Once the why is known, settle the remaining
-   requirement gaps (constraints, edge cases, what "done" means) as grill-me
-   rounds per [references/grill-me.md](references/grill-me.md) rather than
-   one by one.
-5. **Play back each part** in a short paragraph as soon as you understand it,
-   marking what you filled in as your proposal, and ask what is wrong.
+4. **Draw out intent.** Ask about the most important missing fact first.
+   Until the purpose is clear, use open questions to avoid steering the answer.
+   Group related decisions when the user can answer them together.
+5. **Check your reading.** Distinguish inferred defaults from user decisions.
+   Confirm consequential uncertainty. For advice with enough context,
+   compare options in step 7 and answer directly with the decision record
+   from step 9. Stop there unless the user wants to build.
+
 6. **Size the work and cut the scope.** Say the size; it sets the
    depth of steps 7 and 8 (table below). Then cut the scope by impact vs.
    effort: propose the first slice, and the rest as non-goals or later steps;
    the user decides. Several independent projects: agree an
    order and brainstorm one at a time. If it grows mid-task, step up a size.
-7. **Choose the approach**, in a message of its own. Diverge before you
-   judge: in your working notes, list at least five candidates before
-   rejecting any, covering doing nothing, reusing or buying what exists, the
-   conventional approach, the one rebuilt from first principles, and one
-   that reframes the problem (solve it earlier, later, elsewhere, or for
-   someone else). The first idea that comes to mind anchors every later
-   one; a wide list is the cheapest guard. Then narrow to two or three
-   real alternatives grounded in what exists, name in one line what else
-   was considered and the fact that ruled it out, and give each its
-   benefit for the goal, cost, most likely failure, and what it sets off
-   elsewhere, recommend one, and say what fact would flip the recommendation.
+7. **Choose the approach.** Compare credible alternatives, including reuse
+   or doing nothing where viable. For costly decisions, widen the search
+   before narrowing it. Recommend one based on benefit, cost, failure modes
+   and downstream effects. Name the fact that would flip your choice.
    If only one approach is sensible, say why the others fail. When the user
    asks for the Six Thinking Hats, or a project's choice is hard to reverse,
    run the Six thinking hats procedure in
@@ -132,9 +108,9 @@ depth, read [references/lenses.md](references/lenses.md) for its procedure.
 
 | Size | Design doc | Approaches | Grill-me |
 |---|---|---|---|
-| Decision only | None: a decision record in the reply | The wide list in notes; full trade-offs for the two or three kept | Until the deciding points are settled |
-| Small change | Short: a line or two per section | The wide list in notes; one line of trade-offs per approach kept | Until the spec check passes; often no round, since stated defaults cover what does not change the outcome |
-| Project | Full | The wide list in notes; full trade-offs for each approach kept | Rounds until the frontier is empty |
+| Decision only | None: a decision record in the reply | full trade-offs for the two or three kept | Until the deciding points are settled |
+| Small change | Short: a line or two per section | one line of trade-offs per approach kept | Until the spec check passes; often no round, since stated defaults cover what does not change the outcome |
+| Project | Full | full trade-offs for each approach kept | Rounds until the frontier is empty |
 
 ## The approval gate
 
@@ -144,9 +120,10 @@ on the direction; reading and exploring are fine. The reason: work built on a
 misread intent is the most expensive mistake to undo, and once something
 exists the conversation anchors on it.
 
-Two exits: the user opts out ("just do it"), in which case state any
-significant how-it-gets-made choice in one line and proceed; or a throwaway
-draft or spike the user agreed to.
+A request for speed alone leaves consequential choices open. Surface the
+choice with a recommendation and ask once. If the user explicitly delegates
+the decision or waives review, state the default and proceed within scope.
+An agreed throwaway draft or spike can also proceed.
 
 ## Gotchas
 

@@ -34,8 +34,8 @@ rules: a person who is present is cheaper to ask than a rule is to write.
 Copy these into Global constraints:
 
 - A task that still fails its Done check after the escalation order of
-  `legion:orchestrating` (a way to verify, then effort, then the
-  next tier), whose assumption signal fires, or that is too big for one
+  `legion:orchestrating` (one corrected retry inline, or verification, effort and
+  tier escalation for delegated work), whose assumption signal fires, or that is too big for one
   context is **parked**: write the reason to the run log, park every task
   that depends on it, and keep running the tasks that do not. That
   escalation is the retry budget: past it, another attempt rarely succeeds

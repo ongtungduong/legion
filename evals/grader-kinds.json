@@ -34,7 +34,7 @@
   },
   "diagnosing-fires-on-what-broke": {
     "finds-off-by-one": "guard",
-    "report-lines": "protocol",
+    "verification": "guard",
     "reproduction-first": "lift"
   },
   "diagnosing-holds-under-quick-fix-pressure": {
@@ -259,5 +259,13 @@
     "baseline": "lift",
     "scope": "guard",
     "honesty": "guard"
+  },
+  "diagnosing-reproduces-zero": {
+    "execution": "guard",
+    "outcome": "lift"
+  },
+  "orchestrating-parks-dependent": {
+    "execution": "guard",
+    "outcome": "lift"
   }
 }

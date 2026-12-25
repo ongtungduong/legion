@@ -38,7 +38,12 @@ only when you cannot tell what the skill is for.
 
 ### 2. Measure the baseline
 
-Before writing or changing a skill's instructions, run 2-3 realistic task prompts without the skill (or without the change) and record what the agent gets wrong. Those observed failures are the skill's spec: write only what fixes them; if there are none, the skill adds no value. Add one near-miss prompt that shares the skill's vocabulary but belongs elsewhere, where the skill must stay quiet.
+Match verification to the change. For spelling or formatting only, validate
+the result. For descriptions, check lexical collisions and real routing.
+For workflow changes, compare 2–3 realistic prompts and a near miss before
+and after the edit. Preserve regression tests for known failures and safety
+controls. If the host, credentials or budget are unavailable, finish the
+authorized work and record which comparisons remain unverified.
 
 Test in the host the skill will run on. For Codex, compare fresh Codex
 sessions and trace which installed skill file loads. For Claude Code
@@ -71,7 +76,7 @@ When scaffolding a brand-new skill, copy [assets/SKILL-template.md](assets/SKILL
 Read [references/specification.md](references/specification.md) before writing frontmatter for the first time in a session. The two required fields:
 
 - **`name`**: 1-64 chars, only unicode lowercase letters, digits, and hyphens; must not start or end with a hyphen or contain `--`; **must equal the skill's directory name**, or loaders and the validator reject it.
-- **`description`**: 1-1024 chars, written as a folded `>-` block. It states *what the skill does*, then *when to use it*, with the concrete keywords a user's request would contain. It is the only text seen when deciding to activate, so make it pushy: list trigger phrases, file types, and situations, including those where the model thinks it can manage alone. "Helps with PDFs" fails; "Extracts text and tables from PDF files, fills forms, merges PDFs. Use when working with PDF documents or when the user mentions PDFs, forms, or document extraction" passes.
+- **`description`**: 1-1024 chars, written as a folded `>-` block. It states *what the skill does*, then *when to use it*, with the concrete keywords a user's request would contain. It is the only text seen when deciding to activate, so use representative trigger phrases, file types, and situations, including those where the model thinks it can manage alone. "Helps with PDFs" fails; "Extracts text and tables from PDF files, fills forms, merges PDFs. Use when working with PDF documents or when the user mentions PDFs, forms, or document extraction" passes.
 
 Optional fields: `license`, `compatibility` (≤500 chars, only for real environment requirements), `metadata` (string-to-string map, e.g. author), `allowed-tools` (experimental).
 
@@ -125,7 +130,7 @@ Before delivering a skill, confirm:
 
 - [ ] Directory name == `name` frontmatter field
 - [ ] `description` is a folded block stating what + when, with trigger keywords
-- [ ] Baseline failures recorded, instructions trace to them, and the re-run shows the delta
+- [ ] Relevant comparisons recorded, including any unverified behavior
 - [ ] `SKILL.md` body under 500 lines and 20,000 bytes; overflow moved to `references/`
 - [ ] Every bundled-file mention says when to load it and uses a relative path
 - [ ] Scripts (if any) are non-interactive, self-contained, with helpful errors

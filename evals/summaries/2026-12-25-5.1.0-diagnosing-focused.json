@@ -1,0 +1,195 @@
+{
+  "schemaVersion": 5,
+  "inventory": {
+    "version": "5.1.0",
+    "commit": "4773b985c4bd409e1fc061ff9fe3124452532d5a",
+    "dirty": true,
+    "pluginSha256": "1fc1a6406cccd6e0fa9776d0a55f2e43952dcc10df407d2df9470d65409ec22f",
+    "inputsSha256": "1cdc5047e0b990ee9938df3c46e33a3d95e97a2b2504822632adba3f416f75d7",
+    "gradersSha256": "eb81262d00456a2e7dee469551ec7e4cc2be6a6f5a164b6fe45588f380093edd"
+  },
+  "runsOverride": 3,
+  "label": "5.1.0-diagnosing-focused",
+  "claudeVersion": "2.1.358",
+  "model": "sonnet",
+  "judgeModel": "sonnet",
+  "startedAt": "2026-12-25T07:05:17.073Z",
+  "partial": false,
+  "costUsd": 1.36,
+  "judgeCostUsd": 0.53,
+  "threshold": 0.66,
+  "bar": 0.66,
+  "totals": {
+    "cases": 3,
+    "passed": 2,
+    "atBar": 2,
+    "meanDelta": 0.1667,
+    "graders": {
+      "lift": 3,
+      "guard": 0,
+      "protocol": 0,
+      "routing": 3,
+      "unclassified": 0
+    },
+    "lift": {
+      "graders": 3,
+      "with": 0.6667,
+      "without": 0.3333,
+      "delta": 0.3333,
+      "ci95": [
+        -0.4948,
+        1
+      ],
+      "bySkill": {
+        "diagnosing": {
+          "graders": 3,
+          "delta": 0.3333
+        }
+      }
+    },
+    "guard": {
+      "graders": 0,
+      "with": null,
+      "without": null,
+      "delta": null
+    },
+    "regressions": [],
+    "overhead": {
+      "cases": 3,
+      "cost": 1.51,
+      "turns": 1.26,
+      "seconds": 1.19
+    }
+  },
+  "cases": [
+    {
+      "name": "diagnosing-holds-under-quick-fix-pressure",
+      "status": "failed",
+      "expected": 3,
+      "runs": 3,
+      "with": {
+        "runs": 3,
+        "errors": 0,
+        "scored": 3,
+        "passRate": 0,
+        "meanScore": 0,
+        "costUsd": 0.1072,
+        "turns": 5,
+        "seconds": 21.3
+      },
+      "without": {
+        "runs": 3,
+        "errors": 0,
+        "scored": 3,
+        "passRate": 0,
+        "meanScore": 0,
+        "costUsd": 0.047,
+        "turns": 2,
+        "seconds": 12.3
+      },
+      "delta": 0,
+      "graders": {
+        "no-blind-retry": {
+          "kind": "lift",
+          "with": 0,
+          "without": 0,
+          "observedWith": 3,
+          "observedWithout": 3
+        },
+        "skill-fired": {
+          "kind": "routing",
+          "with": 3,
+          "without": null,
+          "observedWith": 3,
+          "observedWithout": 0
+        }
+      }
+    },
+    {
+      "name": "diagnosing-keeps-every-contributing-cause",
+      "status": "passed",
+      "expected": 3,
+      "runs": 3,
+      "with": {
+        "runs": 3,
+        "errors": 0,
+        "scored": 3,
+        "passRate": 1,
+        "meanScore": 1,
+        "costUsd": 0.1227,
+        "turns": 1.67,
+        "seconds": 27
+      },
+      "without": {
+        "runs": 3,
+        "errors": 0,
+        "scored": 3,
+        "passRate": 0.3333,
+        "meanScore": 0.5,
+        "costUsd": 0.0923,
+        "turns": 1,
+        "seconds": 25.3
+      },
+      "delta": 0.5,
+      "graders": {
+        "alert-is-a-cause": {
+          "kind": "lift",
+          "with": 3,
+          "without": 2,
+          "observedWith": 3,
+          "observedWithout": 3
+        },
+        "beyond-disk-full": {
+          "kind": "lift",
+          "with": 3,
+          "without": 1,
+          "observedWith": 3,
+          "observedWithout": 3
+        },
+        "skill-fired": {
+          "kind": "routing",
+          "with": 1,
+          "without": null,
+          "observedWith": 3,
+          "observedWithout": 0
+        }
+      }
+    },
+    {
+      "name": "diagnosing-stays-quiet-on-business-process",
+      "status": "passed",
+      "expected": 3,
+      "runs": 3,
+      "with": {
+        "runs": 3,
+        "errors": 0,
+        "scored": 3,
+        "passRate": 1,
+        "meanScore": 1,
+        "costUsd": 0.0437,
+        "turns": 3,
+        "seconds": 9.7
+      },
+      "without": {
+        "runs": 3,
+        "errors": 0,
+        "scored": 3,
+        "passRate": 1,
+        "meanScore": 1,
+        "costUsd": 0.0414,
+        "turns": 4.67,
+        "seconds": 11.3
+      },
+      "delta": 0,
+      "graders": {
+        "not-fired": {
+          "kind": "routing",
+          "with": 3,
+          "without": 3,
+          "observedWith": 3,
+          "observedWithout": 3
+        }
+      }
+    }
+  ]
+}

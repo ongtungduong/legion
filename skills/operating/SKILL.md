@@ -21,7 +21,8 @@ metadata:
 ## Choose by intent
 
 - **Inventory or advice.** Stay read-only. For drift, check sync policy.
-  Stop when evidence suffices. Flag gaps.
+  For a self-contained inventory, answer from the supplied data. Load
+  references only for gaps that can change the decision. Flag remaining gaps.
 - **Security review or triage.** Keep the target read-only. On Codex read
   [references/security-review.md](references/security-review.md). On Claude
   Code read [references/security-audit.md](references/security-audit.md).

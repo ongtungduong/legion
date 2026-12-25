@@ -88,18 +88,9 @@ or dependency order, use `legion:planning` and stop before execution.
    | Edits, judgment calls, anything the main work builds on | `session`, or do it yourself | A misread here sends everything after it the wrong way |
    | A verdict the user relies on: final review, independent verification | `top` | A checker weaker than the work it checks is a formality |
 
-   Small models do well on checkable, high-volume work and worse on long
-   agentic loops: a task of many steps from a prose description takes
-   `standard` at least, since a cheap model that needs three times the
-   turns costs more. A clear spec alone does not make a task small: a
-   migration or performance change with a clear spec still needs the
-   main model.
-
-4. **Set effort only where it pays.** Leave each subagent at its model's
-   default effort, except when outcomes can be checked automatically (a
-   test, a build, a validator, a schema): if the host offers effort control,
-   dispatch at `low` and re-run only failures at `high`, or the nearest
-   supported settings. Otherwise keep the host default.
+4. **Choose effort.** Keep the host default unless a reliable automatic
+   check makes a low-effort first attempt cheap to verify. Escalate only
+   failed pieces.
 
 5. **Write each brief** from [assets/brief-template.md](assets/brief-template.md)
    when you dispatch a piece. Start a fresh child with history inheritance
@@ -146,7 +137,11 @@ or dependency order, use `legion:planning` and stop before execution.
    together.
 
 8. **Recover failed work.** For inline work, correct the failed step and
-   recheck it before resuming its dependents. For delegated work, escalate
+   recheck it before resuming its dependents. Honor explicit stop rules
+   first. In unattended inline work, retry once with a corrected input
+   or method if the plan gives no tighter limit. On failure park the task
+   and dependents, log the reason and continue independent tasks.
+   For delegated work, escalate
    only the failed piece in this order:
    1. give it a way to verify its own work (a test, a build, a script that
       calls the endpoint);
@@ -177,19 +172,8 @@ available model list and current provider documentation.
 
 ## Gotchas
 
-- **Check which model the child actually receives.** On Claude Code, an
-  omitted `model` inherits the session model. Its built-in `Explore`
-  subagent also runs on the session model.
-- **Everything a subagent returns stays in your context** and is re-read on
-  every later turn. A contract of a status plus a few lines, with long
-  output in a file, keeps the main context for decisions.
-- **Parallel writers on one tree conflict**, and the conflict often shows
-  only when the merged result is checked. Isolate them or run them in
-  sequence.
-- **Depth is one.** Subagents cannot start subagents in Claude Code, and a
-  coordinator agent that only decides which agent to call adds a
-  paraphrasing hop and its cost without adding a decision. The main
-  session orchestrates.
+- Verify the actual child model. Keep returns short because every later
+  turn carries them. Only the lead dispatches workers and merges results.
 - **Do not pre-judge a checker.** A brief for a reviewer or verifier that
   says "do not flag X" or "this is at most minor" turns the check into a
   formality. Let it raise the finding and decide it yourself.
@@ -202,15 +186,6 @@ available model list and current provider documentation.
   measurably improves the result; stop after two rounds or when a round
   finds nothing new, and decide the end yourself. Agents left to judge
   their own termination loop or stop early.
-- **Simple routing belongs in code.** When the rule is "one model per step
-  type", a lookup picks the model; asking a model to pick adds a call and
-  a way to be wrong.
-- **A model switch mid-conversation is not free.** The prompt cache belongs
-  to the model that wrote it, so the first turn on a new model pays to
-  cache the whole conversation, and a move down a tier loses the earlier
-  reasoning. Switch at a natural break, after compaction or with a short
-  written plan in a fresh session.
-
 ## Output format
 
 Before dispatching three or more subagents, or when the user asks for the
